@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synonym Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the Oxford thesaurus activity sheet, made live: friendly, tidy, school-workbook.
+   IDEA: the printed sheet itself: orange-to-yellow frame with circles and dotted arcs, white rounded page, Name/Class strip, pale-yellow title band with the serif "Challenge" and a navy number disc.
+   PICTURE: the activity at the top of each unit; word chips as blue-outlined pills, answer boxes as cream panels with tabbed labels, the word bank set out like a thesaurus "writing tips" panel.
+   COLOUR and TYPE: frame #f1943f to #fac14a, navy #004d94, title blue #1f5aa8, band #feecb2, cream #fffbea. Fira Sans (for OUP Argo), EB Garamond (for the serif Challenge), Patrick Hand for jar labels.
+   LAYOUT: Name/Class strip, unit tabs, white page, one calm column; writing desk splits into page + word bank above 760px. */
+:root{color-scheme:light;--o1:#f1943f;--o2:#fac14a;--navy:#004d94;--blue:#1f5aa8;--pill:#9dbbe0;--band:#feecb2;--cream:#fffbea;--tabb:#f3a64c;
+--paper:#fff;--paper2:#fffbea;--ink:#25282d;--soft:#5d6470;--line:#e7e1d2;--blue2:#e8f0fb;
+--ok:#0b8a6c;--okbg:#dcf5ec;--warn:#b55a00;--warnbg:#fff0d4;--bad:#c0362c;--badbg:#fde4e1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:radial-gradient(circle at 0 62%,#8e8fc8 0 70px,transparent 71px),radial-gradient(circle at 101% 70%,#8e8fc8 0 34px,transparent 35px),radial-gradient(circle at 99% 34%,transparent 0 60px,rgba(255,255,255,.55) 61px 64px,transparent 65px),radial-gradient(circle at 3% 32%,transparent 0 14px,#e2742a 15px 16px,transparent 17px),linear-gradient(100deg,var(--o1) 0%,#f6ad45 45%,var(--o2) 100%) fixed}
+h1,h2,h3,h4{line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:14px;padding:20px max(4vw,14px) 12px;max-width:1240px;margin:0 auto}
+.slot{background:#fff;border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:10px;color:var(--blue);font-size:19px}
+.slot input{flex:1;border:0;border-bottom:2px dotted #b9b2a3;background:transparent;font-size:18px;padding:4px 2px;color:var(--ink);min-height:36px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,14px);max-width:1240px;margin:0 auto;scrollbar-width:thin}
+.tab{flex:none;border:0;border-radius:14px 14px 0 0;padding:9px 14px 11px;background:rgba(255,255,255,.55);color:var(--blue);font-weight:700;font-size:15px;min-height:44px;display:flex;gap:8px;align-items:center}
+.tab .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700}
+.tab.on{background:#fff}
+.tab .tick{color:var(--ok)}
+.page{background:#fff;max-width:1240px;margin:0 auto 18px;border-radius:0 24px 24px 24px;padding:clamp(16px,3vw,36px);box-shadow:0 8px 24px rgba(120,60,0,.15);width:calc(100% - 2*max(4vw,14px))}
+.band{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;background:var(--band);border-radius:14px;padding:8px 10px 8px 18px}
+.band h2{font-size:clamp(24px,3.6vw,32px);color:var(--blue);font-weight:700}
+.chal{display:flex;align-items:center;gap:10px;font-family:"EB Garamond",Georgia,serif;font-size:clamp(30px,4.6vw,42px);color:var(--blue);line-height:1}
+.chal i{color:#ef8a22}
+.disc{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;font:700 24px "Fira Sans",sans-serif}
+.blurb{margin:12px 2px 0;max-width:70ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.step{border:2px solid var(--pill);background:#fff;border-radius:999px;padding:7px 16px;min-height:44px;font-weight:700;color:var(--blue);display:flex;gap:8px;align-items:center}
+.step.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.step.done::after{content:"✓";color:var(--ok)}.step.on.done::after{color:#9ff0d4}
+.act{margin-top:24px;counter-increment:q}
+.act h3{font-size:21px;color:var(--ink);font-weight:500;display:flex;gap:12px}
+.act h3::before{content:counter(q) ".";color:var(--blue);font-weight:700}
+.act>p{margin:4px 0 14px 32px;max-width:70ch}
+.act>*:not(h3):not(p){margin-left:32px}
+#page{counter-reset:q}
+@media(max-width:600px){.act>*:not(h3):not(p),.act>p{margin-left:0}}
+.tip{font-size:15px;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 14px;align-items:start;padding:9px 0;border-top:1px dotted #d8d0bd}
+.row:first-of-type{border-top:0}
+.key{font-size:21px;color:var(--blue);font-weight:500;line-height:1.25;padding-top:6px}
+input.t,select.t,textarea{width:100%;border:2px solid var(--pill);border-radius:12px;padding:9px 12px;background:#fff;font-size:16px;min-height:44px}
+input.t.ok,select.t.ok{border-color:var(--ok);background:var(--okbg)}
+input.t.bad,select.t.bad{border-color:var(--bad);background:var(--badbg)}
+.fb{font-size:15px;margin-top:6px}
+.fb .y{color:var(--ok);font-weight:700}.fb .m{color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 13px;margin:3px;font-size:17px;background:#fff;color:var(--blue);border:2px solid var(--pill)}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:#9fd9c5}.chip.warn{background:var(--warnbg);color:var(--warn);border-color:#f3c98c}.chip.bad{background:var(--badbg);color:var(--bad);border-color:#efb2ab}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:2px solid var(--navy);border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700;background:#fff;color:var(--navy)}
+.btn.pri{background:var(--navy);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ghost{border-color:var(--pill);color:var(--blue)}
+.score{font-family:"EB Garamond",serif;font-size:28px;color:var(--blue)}
+.pattern{letter-spacing:.12em;color:var(--blue);font-size:18px;font-weight:500}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.box{border:2px solid var(--tabb);border-radius:14px;padding:12px;background:var(--cream);position:relative}
+.box h4{display:inline-block;margin:-26px 0 8px;background:var(--cream);border:2px solid var(--tabb);border-bottom:0;border-radius:12px 12px 0 0;padding:4px 16px;color:var(--blue);font-weight:700;font-size:17px}
+.jar h4{font:400 24px "Patrick Hand",cursive;color:var(--blue)}
+.sortw{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.sortw b{font-weight:500;color:var(--blue);font-size:19px}
+.sortw select{max-width:200px}
+.sortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sortgrid .sortw{border:2px solid var(--pill);border-radius:999px;padding:4px 6px 4px 16px;background:#fff}
+.sortgrid select{border:0;min-height:38px;background:var(--blue2);border-radius:999px;width:auto}
+.odd{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.odd button{border:2px solid var(--pill);background:#fff;color:var(--blue);border-radius:999px;padding:6px 16px;min-height:44px;font-size:17px}
+.odd button.sel{border-color:var(--navy);background:var(--blue2)}
+.odd button.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.odd button.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.card{aspect-ratio:3/2;border:2px solid var(--navy);border-radius:14px;background:var(--navy);color:#fff;font-size:17px;padding:6px;background-image:radial-gradient(circle,rgba(255,255,255,.18) 2px,transparent 2.5px);background-size:14px 14px}
+.card.up{background:#fff;color:var(--blue)}
+.card.got{background:var(--okbg);color:var(--ok);border-color:var(--ok);cursor:default}
+.ws{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;max-width:540px;user-select:none;background:var(--cream);padding:10px;border-radius:14px;border:2px solid var(--tabb)}
+.ws button{aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:clamp(12px,2.6vw,19px);padding:0;color:var(--ink)}
+.ws button.start{background:var(--navy);color:#fff}
+.ws button.f{background:var(--okbg);color:var(--ok);font-weight:700}
+.wsl{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.passage{background:var(--cream);border-radius:14px;padding:16px 20px;border:2px solid var(--tabb);line-height:2;max-width:78ch}
+.passage .title{display:block;text-align:center;color:var(--blue);font-weight:700;font-size:21px}
+.passage .w{cursor:pointer;border-radius:6px;padding:1px 2px}
+.passage .w.sel{background:var(--blue2);box-shadow:inset 0 -3px 0 var(--blue)}
+.passage .w.ok{background:var(--okbg);box-shadow:inset 0 -3px 0 var(--ok)}
+.passage .w.bad{background:var(--badbg);box-shadow:inset 0 -3px 0 var(--bad)}
+.cloze select{width:auto;min-width:130px;display:inline-block;min-height:36px;padding:3px 8px;margin:2px 0}
+.desk{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;margin-top:20px}
+.prompt{border:2px solid var(--tabb);background:var(--cream);border-radius:16px;padding:16px 18px;position:relative}
+.prompt .lbl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.prompt .lbl span{color:#fff;background:var(--navy);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+.prompt h3{font-size:24px;color:var(--blue);margin-bottom:6px}
+.prompt p{margin:0 0 8px}
+.prompt ul{margin:6px 0 0;padding-left:20px;font-size:16px}
+.pic{border-radius:12px;overflow:hidden;margin:4px 0 10px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12);aspect-ratio:4/3;background:#eee}
+.pic{position:relative}.pic img,.pic svg{display:block;width:100%;height:100%;object-fit:cover}.pic img{position:absolute;inset:0}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--pill)}.dots i.on{background:var(--navy)}
+textarea{min-height:320px;line-height:32px;resize:vertical;font-size:17px;padding:4px 14px;background:#fff linear-gradient(transparent 31px,#e3dccb 31px) 0 4px/100% 32px local}
+.count{font-size:14px;color:var(--soft);margin-top:4px}
+.thes{border:2px solid var(--navy);border-radius:16px;overflow:hidden;background:#fff;align-self:start}
+.thes>header{background:var(--navy);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.thes>header b{letter-spacing:.06em;font-size:15px}
+.thes .in{padding:6px 16px 14px;max-height:520px;overflow:auto}
+.thes h4{margin:12px 0 2px;font-size:16px;color:var(--blue);font-weight:700}
+.thes .chip{cursor:pointer;font-size:16px;padding:2px 11px}
+.thes .chip.used{background:var(--okbg);color:var(--ok);border-color:#9fd9c5}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.rung{flex:1 1 110px;border-radius:12px;padding:6px 10px;background:#fff;border:2px solid var(--pill);font-size:14px;color:var(--soft)}
+.rung b{display:block;font-size:16px;color:var(--blue)}
+.rung.got{border-color:var(--ok);background:var(--okbg)}
+.report{margin-top:24px;border-radius:18px;border:2px solid var(--tabb);padding:20px;background:var(--cream)}
+.report h4{color:var(--blue);margin:16px 0 6px;font-size:18px}
+.big{font-family:"EB Garamond",serif;font-size:clamp(46px,8vw,72px);line-height:.9;color:var(--blue)}
+.meters{display:grid;gap:10px;margin:14px 0}
+.meter{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:15px}
+.meter i{display:block;height:12px;border-radius:6px;background:#efe6cf;overflow:hidden}
+.meter i span{display:block;height:100%;background:var(--navy);border-radius:6px}
+.meter em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap}
+.marked{line-height:1.9;white-space:pre-wrap;background:#fff;border-radius:12px;padding:14px 16px;margin:8px 0}
+mark.g{background:var(--okbg);color:inherit;box-shadow:inset 0 -3px 0 var(--ok);border-radius:4px}
+mark.a{background:var(--warnbg);color:inherit;box-shadow:inset 0 -3px 0 var(--warn);border-radius:4px}
+.entry{background:#fff;border-radius:12px;padding:10px 14px;margin:8px 0;border-left:5px solid var(--navy)}
+.entry .hw{font-weight:700;color:var(--navy);font-size:20px}
+.entry .pos{font-style:italic;color:var(--soft);margin:0 8px}
+.entry button{border:0;background:none;color:var(--blue);font:inherit;padding:2px 3px;min-height:32px;text-decoration:underline dotted;text-underline-offset:3px}
+.entry button:hover{background:var(--blue2);border-radius:6px}
+.ai{margin-top:16px;padding:16px;border-radius:14px;background:#fff;border:2px solid var(--pill)}
+.ai h4{margin:0 0 6px}
+.ai ul{margin:6px 0;padding-left:20px}
+.foot{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;padding:0 max(4vw,14px) 28px;font-size:13px;color:#4a2a05}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:pop .35s ease-out;display:inline-block}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.desk{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.key{padding-top:0}.meter{grid-template-columns:minmax(0,1fr) 56px}.meter i{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<header class="top">
+  <label class="slot">Name <input id="name" autocomplete="off" aria-label="Name"></label>
+  <label class="slot">Class <input id="klass" autocomplete="off" aria-label="Class"></label>
+</header>
+<nav class="tabs" id="tabs" aria-label="Units"></nav>
+<main class="page" id="page"></main>
+<footer class="foot"><span>Synonym Studio · <button class="btn ghost" id="copyRep" style="min-height:36px;padding:4px 12px;background:#fff">Copy progress report</button></span><span>Activities follow the <i>Oxford English Thesaurus for Schools</i> activity sheets. Keep your thesaurus open beside you.</span></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const pattern=w=>w.split('').map((c,i)=>c===' '?' ':(i===0?c:'_')).join(' ');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)};
+const store={get(){try{return JSON.parse(localStorage.getItem('synstudio')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('synstudio',JSON.stringify(v))}catch(e){}}};
+let S=store.get();S.units=S.units||{};
+const save=()=>store.set(S);
+const U=id=>(S.units[id]=S.units[id]||{});
+
+/* ---------- tired words (used in every writing challenge) ---------- */
+const TIRED={said:['whispered','muttered','gasped','shrieked','declared'],nice:['pleasant','delightful','charming','lovely'],good:['excellent','superb','splendid','terrific'],bad:['dreadful','awful','dire','wretched'],big:['enormous','vast','colossal','towering'],small:['tiny','miniature','minute','puny'],scary:['terrifying','spine-chilling','sinister','hair-raising'],scared:['terrified','petrified','panic-stricken','jittery'],went:['crept','hurried','staggered','wandered'],walked:['strode','trudged','tiptoed','marched'],ran:['dashed','sprinted','raced','bolted'],looked:['peered','glared','gazed','glanced'],got:['grabbed','received','fetched','earned'],very:['extremely','incredibly','or choose one stronger word'],really:['truly','genuinely','or choose one stronger word'],happy:['elated','cheerful','overjoyed','content'],sad:['gloomy','downcast','miserable','glum'],cold:['icy','freezing','frosty','bitter'],dark:['gloomy','murky','pitch-black','shadowy'],quiet:['silent','hushed','still','soundless'],weird:['eerie','uncanny','bizarre','peculiar'],great:['magnificent','tremendous','marvellous'],boring:['tedious','dull','monotonous'],funny:['hilarious','comical','witty'],interesting:['fascinating','gripping','intriguing'],thing:['name the object instead'],stuff:['name the objects instead'],lots:['plenty','heaps','a multitude'],ok:['acceptable','satisfactory'],fast:['swift','rapid','speedy'],old:['ancient','crumbling','elderly','antique'],horrible:['ghastly','hideous','vile','repulsive']};
+
+/* ---------- unit data ---------- */
+const HORROR=['eerie','uncanny','sinister','spine-chilling','blood-curdling','hair-raising','spine-tingling','ghostly','spectral','ghoulish','macabre','gruesome','grisly','unearthly','accursed','haunted','phantom','spectre','apparition','wraith','poltergeist','ghoul','zombie','vampire','crypt','catacombs','dungeon','graveyard','cemetery','coffin','shroud','cobweb','creaking','moaning','shriek','wail','lurking','shadowy','gloom','murky','flickering','petrified','terrified','trembling','shivering','icy','deathly','nightmare','menacing','chilling','mysterious','silent'];
+const UNITS=[
+{id:1,name:'Weird words',blurb:'Synonyms make spooky writing spookier. Hunt for them, then use them.',
+ a:[{type:'hunt',title:'Spooky synonym hunt',intro:'Look up each key word in your thesaurus (the writing tips at horror help too). Type every synonym you find, separated by commas.',
+   items:[{key:'ghost',ans:['spirit','spectre','specter','phantom','ghoul','apparition','shade','wraith','spook','poltergeist']},
+   {key:'scary',ans:['frightening','terrifying','chilling','hair-raising','spine-tingling','spine-chilling','blood-curdling','eerie','sinister','nightmarish','creepy','spooky']},
+   {key:'ghastly',ans:['appalling','awful','dreadful','frightful','grim','grisly','horrible','horrifying','shocking','monstrous','terrible']},
+   {key:'darkness',ans:['blackness','dimness','gloom','murk','shade','shadow','shadows','dark','gloominess']},
+   {key:'cold',ans:['chilled','chilly','frozen','shivering','shivery','icy','freezing','frosty','bitter','wintry']},
+   {key:'weird',ans:['eerie','uncanny','unnatural','unearthly','other-worldly','otherworldly','mysterious','ghostly','surreal','strange','bizarre','peculiar','odd']},
+   {key:'quiet',ans:['silent','still','noiseless','soundless','speechless','mute','hushed','calm']}]}],
+ b:[{type:'gaps',title:'Spooky settings and creepy characters',intro:'Fill in the missing letters. Type the whole word.',
+   items:[['g_o_t','ghost'],['g_a_e_a_d','graveyard'],['c_m_t_r_','cemetery'],['g_o_l','ghoul'],['h_u_t_d m_n_i_n','haunted mansion'],['s_e_t_e','spectre'],['p_l_e_g_i_t','poltergeist'],['c_y_t','crypt'],['z_m_i','zombie'],['c_t_c_m_s','catacombs'],['v_m_i_e','vampire'],['d_n_e_n','dungeon']].map(([p,a])=>({q:'',hint:p.replace(/_/g,' _ '),ans:[a]}))},
+  {type:'sort',title:'Nouns or adjectives?',intro:'Nouns name people, places and events. Adjectives describe them. Choose a group for each word.',
+   groups:[{name:'noun',words:["hallowe'en",'nightmare','afterlife','shroud','coffin','apparition']},{name:'adjective',words:['eerie','unearthly','accursed','uncanny','macabre','ghoulish']}]}],
+ w:{title:'One night at Hollow Lane',prompt:'You have agreed to spend one night alone in the abandoned house at the end of Hollow Lane. Describe the house, the sounds you hear and the creature you meet at midnight.',
+   tips:['Open with the setting: what do you see first?','Use at least one synonym for each key word from the warm-up.','Swap every amber word for a stronger one.'],min:150,
+   bank:{'Ghosts and creatures':['spirit','spectre','phantom','ghoul','apparition','wraith','poltergeist','zombie','vampire'],'Settings':['graveyard','cemetery','crypt','catacombs','dungeon','coffin','shroud','cobweb'],'Describing words':['eerie','uncanny','sinister','spine-chilling','blood-curdling','hair-raising','ghastly','grisly','macabre','unearthly','ghoulish','murky','icy','shivering','silent','hushed','gloom','shadow']},
+   ladder:[[4,'Ghost spotter'],[8,'Ghost hunter'],[12,'Spook detective'],[16,'Master of the macabre']]}},
+
+{id:2,name:'Brilliant books',blurb:'The words readers and reviewers use to talk about books.',
+ a:[{type:'gaps',title:'Warm up',intro:'Use the word web for book.',items:[{q:'What do you call the study of books (or a list of books used)?',hint:'b _ _ _ _ _ _ _ _ _ _ _',ans:['bibliography']},{q:'What do you call someone who loves or collects books?',hint:'b _ _ _ _ _ _ _ _ _ _',ans:['bibliophile']},{q:'Name one person involved in making a book.',hint:'',ans:['author','bookseller','co-author','designer','editor','illustrator','proofreader','reader','reviewer','typesetter','publisher','printer','writer']},{q:'Name another.',hint:'',ans:['author','bookseller','co-author','designer','editor','illustrator','proofreader','reader','reviewer','typesetter','publisher','printer','writer']},{q:'And one more.',hint:'',ans:['author','bookseller','co-author','designer','editor','illustrator','proofreader','reader','reviewer','typesetter','publisher','printer','writer']}]},
+  {type:'odd',title:'Odd one out',intro:'Tap the word that does not belong.',sets:[{label:'Parts of a book',opts:['appendix','epilogue','projector','typeface','preface','spine','layout','index'],ans:'projector'},{label:'Types of book',opts:['pamphlet','booklet','e-book','edition','reprint','hardback','humpback','paperback'],ans:'humpback'}]}],
+ b:[{type:'gaps',title:'Book review words',intro:'Use the writing tips at book to find each word.',items:[{q:'A particular style of literature',hint:'g _ _ _ e',ans:['genre']},{q:'A tense, exciting ending to an episode of a story',hint:'c l _ _ _ _ _ _ _ _ r',ans:['cliffhanger']},{q:'A phrase or idea used so often it has little meaning',hint:'c _ _ _ _ é',ans:['cliche','cliché']},{q:'A subject or idea in a piece of writing',hint:'t _ _ _ e',ans:['theme']},{q:'The most interesting or important point of a story',hint:'c l _ _ _ x',ans:['climax']},{q:'Someone who tells a story',hint:'n _ _ _ _ _ _ r',ans:['narrator']}]}],
+ w:{title:'Review a book you love',prompt:'Write a review of your favourite book or the last book you read. Cover the plot, the setting, the characters, one key moment and the atmosphere. Finish by saying who you would recommend it to and why.',
+   tips:['Name the genre in your first sentence.','Avoid "good", "boring" and "interesting": the thesaurus has sharper words.','Mention the climax without giving away the ending.'],min:180,
+   bank:{'Book terms':['genre','plot','theme','climax','cliffhanger','narrator','protagonist','villain','chapter','sequel','setting','atmosphere','dialogue','twist'],'Praise':['gripping','compelling','captivating','thrilling','page-turner','vivid','enthralling','absorbing','hilarious','heart-warming','moving','memorable','unpredictable','suspenseful','atmospheric'],'Criticism':['predictable','tedious','sluggish','clichéd','far-fetched','confusing']},
+   ladder:[[4,'Bookworm'],[8,'Reviewer'],[12,'Critic'],[16,'Bibliophile']]}},
+
+{id:3,name:'Wonderful word webs',blurb:'Word webs gather the words that belong to one topic.',
+ a:[{type:'gaps',title:"Finish the spider's web",intro:'Use the word web for spider.',items:[{q:'Type of spider 1',hint:'',ans:['black widow','house spider','money spider','tarantula','wolf spider','garden spider','orb spider','trapdoor spider','jumping spider','crab spider','huntsman']},{q:'Type of spider 2',hint:'',ans:['black widow','house spider','money spider','tarantula','wolf spider','garden spider','orb spider','trapdoor spider','jumping spider','crab spider','huntsman']},{q:'Type of spider 3',hint:'',ans:['black widow','house spider','money spider','tarantula','wolf spider','garden spider','orb spider','trapdoor spider','jumping spider','crab spider','huntsman']},{q:'Type of spider 4',hint:'',ans:['black widow','house spider','money spider','tarantula','wolf spider','garden spider','orb spider','trapdoor spider','jumping spider','crab spider','huntsman']},{q:'What type of creatures are spiders and scorpions?',hint:'a _ _ _ _ _ _ _ s',ans:['arachnids','arachnid']},{q:'A young spider',hint:'s _ _ _ _ _ _ _ _ g',ans:['spiderling','spiderlings']},{q:'The organ a spider spins silk with',hint:'s _ _ _ _ _ _ _ t',ans:['spinneret','spinnerets']},{q:'Fear of spiders',hint:'a _ _ _ _ _ _ _ _ _ _ _ a',ans:['arachnophobia']}]}],
+ b:[{type:'search',title:'Space wordsearch',intro:'Ten words from the word web for space hide in the grid. Tap the first letter, then the last letter.',
+   grid:['DCPJJKXZHQUZG','ZOYYJMETEORJR','ZNBSDJRRCOOLC','ISWFOZCSROVER','FTUSHUTTLEHYL','YETGLNCFMRSUD','MLSCOSMOLOGYP','YLSATELLITEKN','XATLDFZCLTWPE','ATUZWWZTQYGNB','LIDTSPULSARRU','AOHASTRONOMYL','GNUDBILAZAKTA'],
+   words:['METEOR','CONSTELLATION','COSMOLOGY','SATELLITE','ASTRONOMY','SHUTTLE','PULSAR','NEBULA','ROVER','GALAXY']},
+  {type:'sort',title:'Sort your space words',intro:'Put each word into the right box.',groups:[{name:'natural object in space',words:['meteor','constellation','pulsar','nebula','galaxy']},{name:'type of scientific study',words:['cosmology','astronomy']},{name:'space exploration',words:['satellite','shuttle','rover']}]}],
+ w:{title:'Mission log: Nebula One',prompt:'You are the youngest astronaut on the first crewed mission to a distant nebula. Write three entries from your mission log: the launch, the journey, and what you discover when you arrive.',
+   tips:['Date each entry like a real log.','Use topic words from the space web and describing words to bring them to life.','Show feelings with precise synonyms, not "happy" or "scared".'],min:180,
+   bank:{'Space objects':['meteor','comet','asteroid','constellation','pulsar','nebula','galaxy','planet','orbit','star','moon','black hole','supernova'],'Exploration':['satellite','shuttle','rover','astronaut','launch','countdown','spacecraft','capsule','spacesuit','zero gravity','weightless','mission control'],'Describing words':['vast','infinite','luminous','glittering','dazzling','boundless','silent','mysterious','awe-inspiring','breathtaking','elated','apprehensive','exhilarated']},
+   ladder:[[4,'Cadet'],[8,'Pilot'],[12,'Commander'],[16,'Star admiral']]}},
+
+{id:4,name:'Investigating idioms',blurb:'An idiom is a phrase whose meaning you cannot guess from its words.',
+ a:[{type:'match',title:'Match the word to its idiom',intro:'Choose the idiom that means the same as each word.',pairs:[['bore','send to sleep'],['quickly','at the double'],['observe','keep tabs on'],['fiction','flight of fancy'],['general','across the board'],['settle','put down roots'],['still','rooted to the spot'],['postpone','put on ice'],['escape','do a runner'],['seldom','once in a blue moon']]}],
+ b:[{type:'match',title:"Ida's idiom-filled day",intro:'Ida describes her dance show in idioms. Match each idiom to its plain meaning.',pairs:[['down in the mouth','sad'],['go through my paces','practise'],['in a flap','nervous'],['like death warmed up','pale'],['under the weather','ill'],['in the pink','fine'],['full of beans','lively'],['a tall story','lie'],['plain sailing','straightforward'],['down in the dumps','gloomy']]}],
+ w:{title:'My idiom-packed day',prompt:'Describe a day in your life, real or invented, using at least five idioms. If you want to say you were anxious, look up anxious and use the idiom at the end of the entry (on tenterhooks).',
+   tips:['Underline nothing: the checker spots the idioms for you.','Mix idioms with precise single words so the writing does not feel crowded.','Aim for five different idioms, then try for eight.'],min:120,
+   bank:{'From the sheets':['send to sleep','at the double','keep tabs on','flight of fancy','across the board','put down roots','rooted to the spot','put on ice','do a runner','once in a blue moon','down in the mouth','in a flap','death warmed up','under the weather','in the pink','full of beans','tall story','plain sailing','down in the dumps','on tenterhooks'],'More to try':['over the moon','a piece of cake','butterflies in my stomach','hit the hay','in hot water','on cloud nine','break the ice','the last straw','pull your leg','bite the bullet','raining cats and dogs','under a cloud','by the skin of my teeth','in the nick of time','at a loose end','spill the beans']},
+   ladder:[[3,'Idiom apprentice'],[5,'Idiom expert'],[8,'Idiom wizard'],[11,'Master of idioms']]}},
+
+{id:5,name:'Food for thought',blurb:'Cooking words, tasting words and a potion to make.',
+ a:[{type:'sort',jars:true,title:'Fill the jars',intro:'Every word is a synonym of one jar label. Put each word in its jar.',groups:[{name:'chop',words:['dice','cube','cut up']},{name:'mash',words:['pulp','smash','squash']},{name:'grate',words:['shred','grind','mince']},{name:'dash',words:['dribble','splash','drop']},{name:'stir',words:['mix','beat','whisk']},{name:'sprinkle',words:['scatter','dust','dredge']}]}],
+ b:[{type:'hunt',title:'Refill the taste and smell jars',intro:'Look up each word and type its synonyms, separated by commas.',items:[{key:'sweet',ans:['sugary','sweetened','syrupy','honeyed','sickly','cloying','saccharine','luscious']},{key:'sour',ans:['acid','acidic','tart','sharp','bitter','vinegary','tangy','acrid']},{key:'foul',ans:['disgusting','revolting','repulsive','vile','nasty','putrid','rotten','rancid','stinking','smelly','fetid','rank','nauseating','sickening']},{key:'fragrant',ans:['perfumed','scented','aromatic','sweet-smelling','fresh','balmy','spicy']}]}],
+ w:{title:'The headteacher hypnosis potion',prompt:'Hiding under a disused staircase, you find an ancient book of school potions. Write the recipe for a potion that hypnotises the headteacher. Give it a name, list the ingredients, then write the method in numbered steps.',
+   tips:['Start each step with a precise cooking verb from the jars.','Describe how the potion should taste and smell using the tasting words.','Invent revolting ingredients: mouldy conkers, dried slug trails, toad tongues.'],min:120,
+   bank:{'Cooking verbs':['chop','dice','cube','mash','pulp','smash','squash','grate','shred','grind','mince','dribble','splash','stir','mix','beat','whisk','sprinkle','scatter','dust','dredge','simmer','boil','crush'],'Tastes and smells':['sugary','syrupy','sickly','tart','sharp','bitter','vinegary','tangy','acrid','putrid','rotten','rancid','fetid','revolting','vile','aromatic','perfumed','fragrant','pungent']},
+   ladder:[[5,'Kitchen assistant'],[10,'Potion maker'],[15,'Alchemist'],[20,'Grand sorcerer chef']]}},
+
+{id:6,name:'Fearful fun',blurb:'Phobias, then a haunted radio show.',
+ a:[{type:'gaps',title:'Phobia crossword',intro:'Use the word web for phobia. Type each phobia.',items:[{q:'1 down. Fear of spiders',hint:'a _ _ _ _ _ _ _ _ _ _ _ a',ans:['arachnophobia']},{q:'2 down. Fear of germs and dirt',hint:'m _ _ _ _ _ _ _ _ a',ans:['mysophobia','germophobia']},{q:'3 down. Fear of heights',hint:'a _ _ _ _ _ _ _ _ a',ans:['acrophobia']},{q:'4 down. Fear or dislike of foreigners',hint:'x _ _ _ _ _ _ _ _ a',ans:['xenophobia']},{q:'5 down. Fear of injections',hint:'t _ _ _ _ _ _ _ _ _ _ _ a',ans:['trypanophobia']},{q:'6 across. Fear of dogs',hint:'c _ _ _ _ _ _ _ _ a',ans:['cynophobia']},{q:'7 across. Fear of thunderstorms',hint:'b _ _ _ _ _ _ _ _ _ _ a',ans:['brontophobia','astraphobia']},{q:'8 across. Fear of open or crowded spaces',hint:'a _ _ _ _ _ _ _ _ _ _ a',ans:['agoraphobia']},{q:'9 across. Fear of snakes',hint:'o _ _ _ _ _ _ _ _ _ _ _ a',ans:['ophidiophobia']},{q:'10 across. Fear of the dark',hint:'n _ _ _ _ _ _ _ _ _ a',ans:['nyctophobia','achluophobia']}]}],
+ b:[{type:'hunt',title:'Fear words',intro:'Before you write, gather synonyms for these feelings and sounds. Separate them with commas.',items:[{key:'afraid',ans:['frightened','scared','terrified','petrified','fearful','alarmed','panicky','nervous','jittery','jumpy','timid','horrified','panic-stricken','terror-stricken']},{key:'scream',ans:['shriek','screech','yell','howl','wail','shout','cry','squeal','bellow','yelp']},{key:'shake',ans:['tremble','quiver','shiver','quake','shudder','wobble','jolt','vibrate']}]}],
+ w:{title:'Live from Ravenmoor Hall',prompt:'It is Hallowe\'en and you are the star DJ of Monster FM. You broadcast a special show from Ravenmoor Hall, the most haunted house in Britain. You and your crew are not alone. Write the script for the show.',
+   tips:['Set it out like a script: speaker name, then their words.','Interview a strange guest, then describe something you witness live on air.','Use as many horror words as you can: your rank climbs as you use them.'],min:180,
+   bank:{'Horror words':HORROR,'Fear words':['frightened','petrified','terrified','panic-stricken','jittery','trembling','quivering','shuddering','shriek','screech','wail','howl']},
+   ladder:[[5,'Mummy'],[10,'Zombie'],[15,'Werewolf'],[20,'Vampire slayer'],[25,'Necromancer']]}},
+
+{id:7,name:'Spotting synonyms',blurb:'Pair up synonyms, then hunt the opposite hiding among them.',
+ a:[{type:'memory',title:'Synonyms memory game',intro:'Turn over two cards. Keep them if they are synonyms. Find all fifteen pairs.',pairs:[['hate','loathe'],['affect','influence'],['middle','hub'],['fibrous','stringy'],['pledge','oath'],['depressed','gloomy'],['worldwide','global'],['messy','muddled'],['refuse','decline'],['scheme','plan'],['sack','dismiss'],['crush','congestion'],['hurtful','cruel'],['meander','zigzag'],['comprehend','understand']]}],
+ b:[{type:'odd',title:'Spot the opposite',intro:'Three words in each list are synonyms. Tap the one that means the opposite.',sets:[{label:'1',opts:['defiant','rebellious','mutinous','compliant'],ans:'compliant'},{label:'2',opts:['flabby','firm','floppy','flaccid'],ans:'firm'},{label:'3',opts:['pompous','haughty','modest','stuck-up'],ans:'modest'},{label:'4',opts:['intimate','cherished','bosom','distant'],ans:'distant'},{label:'5',opts:['insufficiency','sufficiency','inadequacy','deficiency'],ans:'sufficiency'},{label:'6',opts:['succeed','flourish','fail','thrive'],ans:'fail'},{label:'7',opts:['external','outward','internal','outermost'],ans:'internal'},{label:'8',opts:['neutral','partisan','impartial','objective'],ans:'partisan'},{label:'9',opts:['cheer','jeer','sneer','scoff'],ans:'cheer'},{label:'10',opts:['orderly','haphazard','random','arbitrary'],ans:'orderly'}]}],
+ w:{title:'The worst school trip ever',prompt:'Write the story of a school trip where everything goes wrong: a traffic jam, a muddled plan, a gloomy coach driver and a teacher who loses the map. Use both words from as many synonym pairs as you can, so you never repeat yourself.',
+   tips:['When you need a word twice, use its pair the second time.','Show characters\' moods with precise words.','Check the repeats panel when you assess.'],min:160,
+   bank:{'Synonym pairs':['hate','loathe','affect','influence','middle','hub','stringy','pledge','oath','depressed','gloomy','worldwide','global','messy','muddled','refuse','decline','scheme','plan','dismiss','crush','congestion','hurtful','cruel','meander','zigzag','comprehend','understand'],'Opposites from the crossword':['defiant','rebellious','compliant','haughty','modest','flourish','thrive','jeer','scoff','haphazard','orderly']},
+   ladder:[[5,'Pair spotter'],[10,'Synonym sleuth'],[15,'Word collector'],[20,'Thesaurus champion']]}},
+
+{id:8,name:'Spotting opposites',blurb:'Opposites add contrast: "no ordinary house" beats "a special house".',
+ a:[{type:'match',title:'Match the opposites',intro:'Choose the opposite of each word. Check in the thesaurus: the opposite sits at the end of each entry.',pairs:[['busy','quiet'],['exclude','include'],['weaken','strengthen'],['disagreeable','pleasant'],['subsequent','previous'],['combine','separate'],['rigid','flexible'],['very','slightly'],['bore','interest'],['special','ordinary']]}],
+ b:[{type:'gaps',title:'Word chains',intro:'Type one word that is the opposite of both words in each link.',items:[{q:'nice … pleasant',hint:'example: unpleasant',ans:['unpleasant','nasty','horrible','disagreeable']},{q:'chilly … cold',hint:'',ans:['warm','hot','balmy','toasty','heated']},{q:'long … lengthy',hint:'',ans:['short','brief','concise']},{q:'glum … depressed',hint:'',ans:['cheerful','happy','jolly','joyful','merry','upbeat','elated','content']},{q:'shaky … wobbly',hint:'',ans:['steady','stable','firm','secure','solid']},{q:'affluent … prosperous',hint:'',ans:['poor','impoverished','needy','penniless','destitute','hard up']},{q:'find … locate',hint:'',ans:['lose','mislay','misplace']},{q:'hopeful … optimistic',hint:'',ans:['pessimistic','hopeless','gloomy','despairing','negative']},{q:'lean … slim',hint:'',ans:['fat','plump','stout','chubby','overweight','tubby','portly']},{q:'chaos … disorder',hint:'',ans:['order','calm','peace','organisation','organization']},{q:'pity … mercy',hint:'',ans:['cruelty','ruthlessness','harshness','brutality']},{q:'welcoming … friendly',hint:'',ans:['hostile','unfriendly','unwelcoming','cold','frosty']}]}],
+ w:{title:'Two doors',prompt:'At the end of a corridor stand two doors. Behind one lies the most welcoming place you can imagine. Behind the other lies the most hostile. Describe what you find behind each, using opposites to make the contrast sharp.',
+   tips:['Pair your descriptions: if one room is warm, make the other bitter.','Try the "no ordinary" trick at least once.','Use at least five opposite pairs.'],min:160,
+   bank:{'Welcoming side':['welcoming','friendly','pleasant','warm','cheerful','calm','orderly','steady','bright','gentle','merciful','spacious','inviting','cosy','soothing'],'Hostile side':['hostile','unfriendly','disagreeable','bitter','gloomy','chaotic','haphazard','shaky','murky','harsh','cruel','cramped','menacing','forbidding','jarring'],'Contrast phrases':['no ordinary','far from','instead of','whereas','in contrast','on the other hand']},
+   ladder:[[5,'Spotter'],[10,'Contrast maker'],[15,'Opposite expert'],[20,'Master of contrast']]}},
+
+{id:9,name:'Fantastic fun',blurb:'Fantasy fiction runs on its own vocabulary. Spot it, draw it, use it.',
+ a:[{type:'spot',title:'The Riddle of the Runes',intro:'Twenty words from the writing tips for fantasy hide in this opening. Tap each one. Tap again to undo.',
+   text:'Long ago, in the realm of Eldmoor, a young apprentice named Wren served the old sorcerer Maltho. Each night she climbed the tower of his crumbling castle and watched the sky for dragons. One winter a griffin landed on the battlements with a scroll tied to its leg. The message told of a prophecy: a goblin king had stolen an enchanted amulet and hidden it in a labyrinth beneath the mountains. Only someone who could solve the riddle of the runes would find it. Wren packed her cloak, a charmed lantern and a map of the caverns. Maltho cast a spell of invisibility over her, and the quest began.',
+   cats:{characters:['apprentice','sorcerer','goblin'],creatures:['dragons','griffin'],setting:['realm','tower','castle','battlements','labyrinth','caverns'],'useful words':['prophecy','enchanted','amulet','riddle','runes','charmed','spell','invisibility','quest']}}],
+ b:[{type:'draw',title:'Draw your twenty words',intro:'Five words come from each pile. Redraw any pile you do not like, then take your twenty words into the writing challenge.',
+   piles:{Characters:['wizard','witch','sorcerer','sorceress','druid','alchemist','apprentice','enchantress','warlock','magus','shape-shifter','elf','dwarf','giant','goblin','troll','ogre','knight','seer','oracle'],Creatures:['dragon','griffin','unicorn','phoenix','sphinx','centaur','basilisk','hydra','kraken','minotaur','pegasus','wyvern','serpent','gargoyle','imp'],Setting:['realm','kingdom','castle','fortress','tower','labyrinth','cavern','dungeon','underworld','enchanted forest','citadel','ruins','mountain pass','chamber','crypt'],'Useful words':['spell','enchantment','charm','amulet','talisman','prophecy','quest','riddle','rune','potion','curse','invisibility','sorcery','incantation','crystal','staff','scroll','destiny']}}],
+ w:{title:'The first chapter',prompt:'Write the opening of your own fantasy story. Set the scene, introduce a character and begin the adventure. Use the twenty words you drew.',
+   tips:['Your bank is the twenty words from your draw.','One mark for every drawn word you use.','Open with the setting, then bring in the character.'],min:180,draw:true,
+   ladder:[[5,'Apprentice'],[10,'Druid'],[15,'Alchemist'],[20,'Wizard']]}},
+
+{id:10,name:'Crime capers',blurb:'Crime vocabulary turns a story into an investigation.',
+ a:[{type:'cloze',title:'Man attacked in his own home',intro:'Choose the word that fits each gap in the newspaper report. Use each word once.',
+   text:'A man in his twenties was attacked at home late yesterday evening. Neighbours found him slumped on his bed, still in striped {pyjamas}, with a {scarf} knotted round his face. Detectives leading the {inquiry} say {CSI} officers confirmed that a {bloodstain} on the carpet did not belong to the victim, and they hope to obtain a {DNA sample} from it. Officers have dusted the bedroom for {fingerprints} and recovered clothing fibres that may give them an important {clue}. An anonymous {tip-off} suggests the attacker had help from an {accomplice}. One {witness} saw a tall youth with {straggly} brown hair, wearing baggy {jeans} and a torn {hoody}, sprinting towards a waiting car. The driver had a {jutting} chin and a {scar} across one cheek.'}],
+ b:[{type:'hunt',title:'Detective vocabulary',intro:'Gather synonyms before you investigate. Separate them with commas.',items:[{key:'criminal',ans:['culprit','offender','villain','crook','lawbreaker','felon','wrongdoer','thief','robber','burglar','suspect','perpetrator','delinquent','outlaw','convict']},{key:'investigate',ans:['examine','inspect','probe','research','study','explore','scrutinise','scrutinize','look into','inquire','enquire','search','analyse','analyze']},{key:'clue',ans:['evidence','lead','hint','sign','indication','trace','proof','tip-off','tip']}]}],
+ w:{title:'Inspector Clued-Up at Old Gallows Hall',prompt:'A murder has taken place at Old Gallows Hall. You are Inspector Clued-Up. Write your investigation diary as you move through the house: the crime scene, the victim, the weapon, the clues, the suspects and their alibis, the motives, and finally the solution.',
+   tips:['Keep the cast small: three suspects is plenty.','Give each suspect an alibi and a motive.','Every crime word you use earns a mark and raises your rank.'],min:200,
+   bank:{'Crime words':['suspect','alibi','motive','evidence','clue','witness','culprit','accomplice','victim','weapon','crime scene','inquiry','investigation','interrogate','interview','deduce','deduction','forensic','fingerprints','footprint','DNA','CSI','bloodstain','testimony','confess','confession','arrest','verdict','sleuth','detective','tip-off','perpetrator','post-mortem','statement','handcuffs','custody'],'Describing people':['straggly','jutting','scar','sallow','gaunt','wiry','stocky','hooded','shifty','furtive','sly','nervous','haughty']},
+   ladder:[[0,'Detective constable'],[6,'Detective inspector'],[11,'Chief inspector'],[16,'Superintendent'],[20,'Chief superintendent']]}}
+];
+
+/* ---------- extra writing prompts (first prompt per unit is u.w) ---------- */
+const PROMPTS={
+1:[{t:'text',title:'The thing in the attic',prompt:'Your family moves into an old cottage. Every night at midnight you hear scratching above your bedroom ceiling. Tonight you climb the ladder into the attic.'},
+ {t:'text',title:'School after dark',prompt:'You left your bag in the classroom and have to sneak back into school after dark. The corridors are not as empty as they should be.'},
+ {t:'image',img:'u1-graveyard.jpg',v:0,alt:'A moonlit graveyard with a crooked iron gate, leaning headstones and a pale figure among the yew trees',title:'The figure by the yew trees',prompt:'Study the picture. Who is the figure, and why is it waiting? Describe the graveyard, then tell what happens when the gate creaks open.'},
+ {t:'image',img:'u1-corridor.jpg',v:1,alt:'A long candle-lit corridor in an old mansion lined with portraits, a door at the end ajar with green light spilling out',title:'The corridor of portraits',prompt:'Walk slowly down this corridor. Describe each portrait as you pass it, and what waits behind the door at the end.'}],
+2:[{t:'text',title:'A book that let you down',prompt:'Review a book you did not enjoy. Be fair: explain what the author tried to do and why it did not work for you.'},
+ {t:'text',title:'The back cover',prompt:'Write the blurb for the back cover of a book that does not exist yet. Hook the reader without giving away the ending.'},
+ {t:'image',img:'u2-library.jpg',v:0,alt:'A magical library with towering shelves, rolling ladders and glowing books floating near the ceiling',title:'The glowing book',prompt:'One book in this library glows brighter than the rest. Write the opening of the story inside it, then review it as a critic would.'},
+ {t:'image',img:'u2-cover.jpg',v:1,alt:'A book cover painting with no title: a child on a cliff edge watching a storm over the sea, a lighthouse in the distance',title:'Judge this cover',prompt:'Give this book a title and a genre. Write a review that covers the plot, the main character and the climax.'}],
+3:[{t:'text',title:'Rover reports',prompt:'You are a rover on Mars, sending reports back to Earth. Describe the landscape, a strange discovery and the moment your signal starts to fade.'},
+ {t:'text',title:'The crater in the school field',prompt:'A meteor shower lights up the sky over your town and one meteor lands in the school field. Describe the night and what you find in the crater.'},
+ {t:'image',img:'u3-nebula.jpg',v:0,alt:'A small spacecraft approaching a vast swirling purple and gold nebula with distant galaxies behind it',title:'Into the nebula',prompt:'You are on board this spacecraft. Describe what you see through the window as you fly into the nebula, and what is waiting inside.'},
+ {t:'image',img:'u3-planet.jpg',v:1,alt:'An astronaut on an alien planet under two moons, with glowing plants and a crashed satellite half-buried in sand',title:'The crashed satellite',prompt:'You are the astronaut. Describe the planet, then explain whose satellite this is and how it came to crash here.'}],
+4:[{t:'text',title:'The worst holiday ever',prompt:'Write a letter to a friend about the worst holiday you can imagine. Pack it with idioms.'},
+ {t:'text',title:'Match commentary',prompt:'Commentate on a match where the underdogs win in the final minute. Use idioms to show the drama and the mood of the crowd.'},
+ {t:'image',img:'u4-stage.jpg',v:0,alt:'A nervous child in a dance costume peeking from behind a red theatre curtain at a packed audience',title:'Behind the curtain',prompt:'This is you, two minutes before the show. Tell the story of the performance using at least five idioms.'},
+ {t:'image',img:'u4-rain.jpg',v:1,alt:'A family picnic ruined by a sudden downpour, sandwiches flying, an umbrella blown inside out and a dog chasing a hat',title:'The picnic',prompt:'Tell the story of this picnic from the moment the first cloud appeared. Use idioms for the weather and for how everyone felt.'}],
+5:[{t:'text',title:'A feast for a giant',prompt:'Write the recipe for a feast for a hungry giant: ingredients, method, and exactly how it should taste and smell.'},
+ {t:'text',title:'The worst school dinner',prompt:'Write a restaurant review of the worst school dinner ever served. Describe how each dish looked, tasted and smelled.'},
+ {t:'image',img:'u5-cauldron.jpg',v:0,alt:'A bubbling cauldron in a cluttered witch\'s kitchen with shelves of labelled jars and green steam rising',title:'The witch\'s kitchen',prompt:'Read the labels on the jars and write the recipe this cauldron is cooking. Use a precise cooking verb in every step.'},
+ {t:'image',img:'u5-cake.jpg',v:1,alt:'An over-the-top birthday cake half collapsed on a kitchen table, icing dripping, sprinkles everywhere, a guilty-looking cat',title:'The cake disaster',prompt:'Write the recipe that went into this cake, then the story of how it ended up like this.'}],
+6:[{t:'text',title:'A poem of phobias',prompt:'Write a poem about phobias. Start each verse with the name of a fear and describe it as if it were a creature.'},
+ {t:'text',title:'Facing the fear',prompt:'Your best friend is terrified of something harmless. Write the story of the day you help them face it.'},
+ {t:'image',img:'u6-manor.jpg',v:0,alt:'An enormous abandoned manor on a misty moor at night, one window lit, bats circling the tower',title:'Arrival at the manor',prompt:'Your radio crew arrives here at dusk. Write the opening of your broadcast, describing the house as you approach.'},
+ {t:'image',img:'u6-studio.jpg',v:1,alt:'A radio studio set up in a dusty Victorian drawing room with microphones and candles and a ghostly shape in the mirror',title:'Something in the mirror',prompt:'You are live on air when you notice the shape in the mirror. Write the script of the next five minutes.'}],
+7:[{t:'text',title:'The great argument',prompt:'Two characters argue about a plan. One loves it, one loathes it. Write the argument without using the same describing word twice.'},
+ {t:'text',title:'Rush hour and midnight',prompt:'Describe your town\'s busiest street at rush hour, then the same street at midnight.'},
+ {t:'image',img:'u7-jam.jpg',v:0,alt:'A huge traffic jam on a country road, a school coach stuck behind a tractor and a flock of sheep, children pressed to the windows',title:'Stuck',prompt:'You are on this coach. Tell the story of the jam, using a synonym every time you need a word again.'},
+ {t:'image',img:'u7-maze.jpg',v:1,alt:'A hedge maze seen from above with a group of children lost inside and a teacher waving a map',title:'Lost in the maze',prompt:'Tell the story of the class lost in this maze. Show how each person\'s mood changes.'}],
+8:[{t:'text',title:'One house, two memories',prompt:'Describe the same house through two characters: one who grew up there happily and one who fears it.'},
+ {t:'text',title:'Best day, worst day',prompt:'Write about a day that starts as the best of your life and ends as the worst.'},
+ {t:'image',img:'u8-doors.jpg',v:0,alt:'Two doors side by side in a stone wall, one bright with flowers and sunlight, the other cracked and dark with thorns',title:'Choose a door',prompt:'Describe each door in turn, then go through one. Use opposites to make the two sides clash.'},
+ {t:'image',img:'u8-island.jpg',v:1,alt:'An island split down the middle, one half a sunny beach with palms, the other half stormy rocks and a shipwreck',title:'The split island',prompt:'You are shipwrecked here. Describe both halves of the island using pairs of opposites.'}],
+9:[{t:'text',title:'The stolen spellbook',prompt:'A young apprentice steals their master\'s spellbook. Write the scene where the first spell goes badly wrong.'},
+ {t:'text',title:'The map and the quest',prompt:'Describe a fantasy kingdom as if you were writing its map, then begin a quest across it.'},
+ {t:'image',img:'u9-dragon.jpg',v:0,alt:'A dragon curled around the tower of a ruined castle at sunset, a small figure with a staff climbing the hill towards it',title:'The climb',prompt:'Who is the figure climbing the hill, and why must they reach the dragon? Write the opening chapter.'},
+ {t:'image',img:'u9-gate.jpg',v:1,alt:'A glowing stone archway carved with runes in an enchanted forest, a griffin perched on top',title:'The rune gate',prompt:'Describe the gate, decode the runes, and tell what happens when your character steps through.'}],
+10:[{t:'text',title:'The museum jewel theft',prompt:'Write a newspaper report about a daring jewel theft from a museum. Include a witness statement and a description of the suspect.'},
+ {t:'text',title:'The vanished trophy',prompt:'The school trophy has vanished from its cabinet. You are the pupil detective. Write your case notes and reveal the culprit.'},
+ {t:'image',img:'u10-study.jpg',v:0,alt:'A Victorian study after a crime: an overturned chair, a clock stopped at quarter past eleven, muddy footprints to an open window',title:'The scene of the crime',prompt:'Examine every clue in this room. Write your investigation notes and your theory of what happened.'},
+ {t:'image',img:'u10-lineup.jpg',v:1,alt:'Five shady cartoon suspects in a police line-up against a height chart: a man in a trench coat, a woman with a handbag, a man in a striped jumper, a teenager in a hoody and a lady in pearls',title:'The line-up',prompt:'Describe each suspect in detail, give each an alibi, then reveal which one is guilty and how you know.'}]
+};
+
+/* ---------- placeholder illustrations (replaced by img/*.png when present) ---------- */
+const SCENE=(u,v)=>{
+ const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const stars=n=>R(n,i=>`<circle cx="${(i*73)%400}" cy="${(i*37)%170}" r="${i%3?1:1.8}" fill="#fff" opacity=".8"/>`);
+ const sky=(a,b)=>`<defs><linearGradient id="s${u}${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#s${u}${v})"/>`;
+ const S={
+ '1-0':sky('#1b1f4b','#4b3a72')+stars(30)+`<circle cx="320" cy="60" r="30" fill="#f4f0d0"/><path d="M0 230 Q200 190 400 225 V300 H0Z" fill="#1d2230"/>`+R(6,i=>`<path d="M${40+i*55} 250 v-26 a14 14 0 0 1 28 0 v26z" fill="#6c7180" transform="rotate(${i%2?-6:5} ${54+i*55} 250)"/>`)+`<path d="M330 260 V170 M330 200 l-26 -24 M330 190 l22 -26" stroke="#0e1018" stroke-width="7" stroke-linecap="round"/><ellipse cx="250" cy="215" rx="10" ry="24" fill="#e8f2ff" opacity=".75"/><path d="M20 260 V200 M60 260 V200 M15 205 H65" stroke="#0e1018" stroke-width="4"/>`,
+ '1-1':sky('#2a1c10','#4a3220')+`<path d="M0 0 L160 110 H240 L400 0 V300 L240 190 H160 L0 300Z" fill="#3a2716"/><rect x="160" y="110" width="80" height="80" fill="#1a1008"/><rect x="185" y="125" width="30" height="65" fill="#7dff9a" opacity=".7"/>`+R(3,i=>`<rect x="${30+i*35}" y="${70+i*22}" width="${30-i*6}" height="${40-i*8}" fill="#8a6a3c" stroke="#c9a15b" stroke-width="3" transform="skewY(${18-i*4})"/>`)+R(3,i=>`<rect x="${325-i*35-(30-i*6)}" y="${70+i*22}" width="${30-i*6}" height="${40-i*8}" fill="#8a6a3c" stroke="#c9a15b" stroke-width="3" transform="skewY(${-18+i*4})"/>`)+`<circle cx="120" cy="150" r="5" fill="#ffd36b"/><circle cx="280" cy="150" r="5" fill="#ffd36b"/>`,
+ '2-0':sky('#3b2a5a','#6b4a2a')+R(4,r=>R(14,i=>`<rect x="${10+i*28}" y="${30+r*62}" width="${18+(i*7+r)%8}" height="50" rx="2" fill="${['#c0392b','#2e86c1','#27ae60','#f39c12','#8e44ad','#16a085'][(i+r)%6]}"/>`)+`<rect x="0" y="${80+r*62}" width="400" height="6" fill="#5a3a1a"/>`)+`<path d="M300 300 L340 20 M340 300 L380 20" stroke="#caa36a" stroke-width="5"/>`+R(3,i=>`<rect x="${110+i*60}" y="${12+i*10}" width="26" height="18" rx="2" fill="#ffe9a6" opacity=".9" transform="rotate(${i*15-10} ${120+i*60} 20)"/>`),
+ '2-1':sky('#2c3e50','#7f8c8d')+`<path d="M0 300 V190 Q70 170 120 200 L130 300Z" fill="#2b2b2b"/><rect x="0" y="230" width="400" height="70" fill="#1f4e6e"/><path d="M0 240 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#d6eaf8" fill="none" stroke-width="3"/><rect x="320" y="150" width="14" height="80" fill="#ecf0f1"/><path d="M313 150 h28 l-14 -16z" fill="#c0392b"/><path d="M327 145 L240 120 L240 170Z" fill="#fff6b0" opacity=".45"/><path d="M95 192 v-24 m-6 10 h12" stroke="#111" stroke-width="5" stroke-linecap="round"/><circle cx="95" cy="162" r="6" fill="#111"/><path d="M170 60 l10 30 l-8 0 l12 30" stroke="#fff" stroke-width="3" fill="none"/>`,
+ '3-0':sky('#05051a','#120a2e')+stars(60)+`<ellipse cx="260" cy="140" rx="140" ry="80" fill="#8e44ad" opacity=".45"/><ellipse cx="290" cy="130" rx="90" ry="50" fill="#f1c40f" opacity=".3"/><ellipse cx="240" cy="160" rx="70" ry="40" fill="#e84393" opacity=".3"/><g transform="translate(70 200) rotate(-25)"><rect x="0" y="0" width="70" height="18" rx="9" fill="#dfe6e9"/><path d="M70 0 l20 9 l-20 9z" fill="#b2bec3"/><path d="M5 0 l-10 -12 h18z M5 18 l-10 12 h18z" fill="#d63031"/><circle cx="50" cy="9" r="5" fill="#74b9ff"/><path d="M0 4 l-30 5 l30 5z" fill="#fdcb6e"/></g>`,
+ '3-1':sky('#2d1b3d','#c0392b')+stars(25)+`<circle cx="80" cy="60" r="26" fill="#f5cba7"/><circle cx="300" cy="45" r="14" fill="#d7bde2"/><path d="M0 220 Q100 190 200 215 T400 205 V300 H0Z" fill="#a04000"/>`+R(5,i=>`<path d="M${40+i*80} 230 q-8 -30 0 -45 q8 15 0 45" fill="#48c9b0"/><circle cx="${40+i*80}" cy="185" r="5" fill="#a3e4d7"/>`)+`<g transform="translate(250 200) rotate(20)"><rect width="50" height="20" fill="#95a5a6"/><rect x="-30" y="5" width="30" height="10" fill="#5dade2"/></g><g transform="translate(150 170)"><circle cx="0" cy="0" r="14" fill="#ecf0f1"/><rect x="-6" y="-5" width="12" height="8" rx="3" fill="#f39c12"/><rect x="-12" y="12" width="24" height="34" rx="6" fill="#ecf0f1"/><rect x="-10" y="46" width="8" height="16" fill="#ecf0f1"/><rect x="2" y="46" width="8" height="16" fill="#ecf0f1"/></g>`,
+ '4-0':`<rect width="400" height="300" fill="#1b0e0e"/><path d="M0 0 H180 Q150 150 175 300 H0Z" fill="#a31d1d"/><path d="M400 0 H230 Q260 150 225 300 H400Z" fill="#a31d1d"/>`+R(8,i=>`<path d="M${i*22} 0 V300" stroke="#7d1414" stroke-width="3"/><path d="M${400-i*22} 0 V300" stroke="#7d1414" stroke-width="3"/>`)+`<path d="M200 0 L120 300 H280Z" fill="#fff6b0" opacity=".18"/><circle cx="178" cy="130" r="16" fill="#f0c9a0"/><path d="M170 124 h4 m8 0 h4" stroke="#333" stroke-width="2"/><ellipse cx="178" cy="140" rx="4" ry="3" fill="#333"/><path d="M162 150 q16 -8 32 0 l6 40 h-44z" fill="#f78fb3"/>`+R(10,i=>`<circle cx="${20+i*40}" cy="290" r="18" fill="#000"/>`),
+ '4-1':sky('#5d6d7e','#aab7b8')+`<ellipse cx="120" cy="50" rx="90" ry="30" fill="#34495e"/><ellipse cx="290" cy="60" rx="110" ry="34" fill="#2c3e50"/>`+R(40,i=>`<path d="M${(i*41)%400} ${80+(i*23)%140} l-6 14" stroke="#d6eaf8" stroke-width="2"/>`)+`<rect y="230" width="400" height="70" fill="#58d68d"/><rect x="60" y="225" width="120" height="30" fill="#f5b7b1" transform="skewX(-15)"/><path d="M260 170 q30 -40 60 0" stroke="#e74c3c" stroke-width="8" fill="none"/><path d="M290 160 V230" stroke="#333" stroke-width="3"/><rect x="200" y="140" width="20" height="14" fill="#f9e79f" transform="rotate(30 210 147)"/><ellipse cx="350" cy="250" rx="22" ry="12" fill="#8d6e63"/><path d="M370 245 l8 -8" stroke="#8d6e63" stroke-width="5"/>`,
+ '5-0':`<rect width="400" height="300" fill="#2e2a24"/><rect y="70" width="400" height="8" fill="#5d4037"/><rect y="150" width="400" height="8" fill="#5d4037"/>`+R(9,i=>`<rect x="${20+i*42}" y="${36+(i%2)*6}" width="26" height="34" rx="6" fill="${['#a9dfbf','#f5b7b1','#d7bde2','#f9e79f'][i%4]}" opacity=".85"/><rect x="${23+i*42}" y="50" width="20" height="10" fill="#fff"/>`)+R(4,i=>`<path d="M${180+i*20} 200 q-15 -40 0 -70 q15 -30 0 -60" stroke="#58d68d" stroke-width="8" fill="none" opacity=".5"/>`)+`<path d="M120 200 h160 q0 80 -80 80 q-80 0 -80 -80z" fill="#111"/><ellipse cx="200" cy="200" rx="80" ry="12" fill="#2ecc71"/>`+R(5,i=>`<circle cx="${160+i*20}" cy="${198-(i%2)*4}" r="${4+i%3}" fill="#abebc6"/>`)+`<path d="M90 300 l40 -20 M310 300 l-40 -20" stroke="#e67e22" stroke-width="10"/>`,
+ '5-1':`<rect width="400" height="300" fill="#fdebd0"/><rect y="210" width="400" height="90" fill="#a0522d"/><path d="M110 210 L130 120 H280 L300 210Z" fill="#f8c8dc"/><path d="M130 120 Q200 90 280 120 L270 150 Q200 135 140 160Z" fill="#fff"/>`+R(6,i=>`<path d="M${140+i*25} 140 q4 20 0 34" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`)+R(40,i=>`<rect x="${100+(i*29)%220}" y="${110+(i*17)%120}" width="6" height="2" fill="${['#e74c3c','#3498db','#f1c40f','#2ecc71'][i%4]}" transform="rotate(${i*40} ${100+(i*29)%220} ${110+(i*17)%120})"/>`)+`<rect x="196" y="80" width="6" height="40" fill="#5dade2" transform="rotate(25 200 100)"/><g transform="translate(330 180)"><ellipse cx="0" cy="20" rx="26" ry="16" fill="#555"/><circle cx="-18" cy="0" r="13" fill="#555"/><path d="M-28 -10 l4 -10 l4 8 M-12 -10 l2 -10 l5 8" fill="#555"/><circle cx="-22" cy="-1" r="2" fill="#ff0"/><circle cx="-14" cy="-1" r="2" fill="#ff0"/><path d="M26 20 q20 -10 10 -30" stroke="#555" stroke-width="5" fill="none"/></g>`,
+ '6-0':sky('#0b1020','#3c4a5c')+stars(20)+`<circle cx="70" cy="60" r="22" fill="#ecf0f1"/><path d="M0 240 Q200 210 400 240 V300 H0Z" fill="#1c2530"/><path d="M120 240 V130 L180 90 L240 130 V240Z M240 240 V100 h30 V240Z" fill="#0d1117"/><path d="M240 100 l15 -30 l15 30z" fill="#0d1117"/><rect x="170" y="150" width="16" height="22" fill="#f9e79f"/>`+R(6,i=>`<path d="M${250+i*18} ${60+(i%3)*12} q5 -6 10 0 q5 -6 10 0" stroke="#000" stroke-width="3" fill="none"/>`)+R(3,i=>`<rect x="0" y="${235+i*14}" width="400" height="10" fill="#cfd8dc" opacity="${.18-i*.04}"/>`),
+ '6-1':`<rect width="400" height="300" fill="#3e2f2a"/><rect x="250" y="40" width="110" height="150" rx="50" fill="#9aa5a8" stroke="#c9a15b" stroke-width="8"/><path d="M305 80 q-25 30 -15 90 h30 q10 -60 -15 -90z" fill="#fff" opacity=".55"/><circle cx="298" cy="105" r="3" fill="#333"/><circle cx="312" cy="105" r="3" fill="#333"/><rect y="220" width="400" height="80" fill="#5d4037"/><rect x="60" y="150" width="24" height="44" rx="12" fill="#7f8c8d"/><path d="M72 194 V230" stroke="#555" stroke-width="5"/><rect x="130" y="196" width="80" height="26" rx="4" fill="#212121"/>`+R(3,i=>`<rect x="${20+i*26}" y="200" width="8" height="22" fill="#fdf2e9"/><path d="M${24+i*26} 200 q-4 -8 0 -14 q4 6 0 14" fill="#f39c12"/>`),
+ '7-0':sky('#85c1e9','#d6eaf8')+`<path d="M0 160 Q120 130 260 150 T400 140 V300 H0Z" fill="#7dcea0"/><path d="M160 300 L200 160 H230 L300 300Z" fill="#7f8c8d"/><rect x="185" y="215" width="90" height="46" rx="6" fill="#f4d03f"/>`+R(4,i=>`<rect x="${192+i*20}" y="222" width="14" height="14" fill="#aed6f1"/>`)+`<circle cx="200" cy="262" r="8" fill="#333"/><circle cx="260" cy="262" r="8" fill="#333"/><rect x="205" y="170" width="30" height="24" fill="#c0392b"/><circle cx="210" cy="196" r="7" fill="#333"/><circle cx="230" cy="194" r="9" fill="#333"/>`+R(7,i=>`<ellipse cx="${210+i*12}" cy="${150-(i%2)*4}" rx="7" ry="5" fill="#fff"/>`)+R(4,i=>`<rect x="${130-i*30}" y="${230+i*10}" width="40" height="18" rx="4" fill="${['#e74c3c','#3498db','#8e44ad','#16a085'][i]}"/>`),
+ '7-1':`<rect width="400" height="300" fill="#27ae60"/>`+R(9,i=>`<path d="M${20+i*42} 10 V${100+(i*53)%170}" stroke="#145a32" stroke-width="14"/>`)+R(6,i=>`<path d="M${(i*61)%300} ${40+i*42} H${100+(i*61)%300}" stroke="#145a32" stroke-width="14"/>`)+`<rect width="400" height="300" fill="none" stroke="#145a32" stroke-width="20"/>`+R(5,i=>`<circle cx="${160+i*12}" cy="${180+(i%2)*10}" r="6" fill="${['#e74c3c','#3498db','#f1c40f','#e67e22','#9b59b6'][i]}"/>`)+`<circle cx="320" cy="60" r="8" fill="#fff"/><rect x="326" y="45" width="22" height="16" fill="#f5f5dc"/>`,
+ '8-0':`<rect width="400" height="300" fill="#7f8c8d"/>`+R(30,i=>`<rect x="${(i%6)*70-(Math.floor(i/6)%2)*35}" y="${Math.floor(i/6)*60}" width="68" height="58" fill="#95a5a6"/>`)+`<rect x="60" y="80" width="110" height="200" rx="55" fill="#f9e79f"/><rect x="72" y="94" width="86" height="186" rx="43" fill="#f7dc6f"/><circle cx="145" cy="190" r="5" fill="#b9770e"/>`+R(5,i=>`<circle cx="${60+i*26}" cy="282" r="9" fill="${['#e74c3c','#f1c40f','#e67e22','#ff79c6','#fff'][i]}"/>`)+`<rect x="230" y="80" width="110" height="200" rx="55" fill="#1b2631"/><path d="M250 120 l30 40 l-10 30 l40 40" stroke="#5dade2" stroke-width="3" fill="none"/>`+R(5,i=>`<path d="M${225+i*28} 280 l8 -30 l8 30" fill="#145a32"/>`),
+ '8-1':`<rect width="200" height="300" fill="#85c1e9"/><rect x="200" width="200" height="300" fill="#34495e"/><circle cx="60" cy="50" r="22" fill="#f9e79f"/><path d="M220 40 l20 30 h-12 l16 26" stroke="#f9e79f" stroke-width="3" fill="none"/><rect y="230" width="400" height="70" fill="#2874a6"/><path d="M40 230 Q200 150 360 230Z" fill="#f5cba7"/><path d="M200 160 Q300 170 360 230 H200Z" fill="#566573"/><path d="M90 200 V150" stroke="#784212" stroke-width="5"/><path d="M90 150 q-20 0 -30 10 M90 150 q20 0 30 10 M90 150 q-10 -15 -25 -15 M90 150 q10 -15 25 -15" stroke="#229954" stroke-width="6" fill="none"/><path d="M290 225 l20 -30 l25 20 z" fill="#6e2c00"/><path d="M310 195 V170" stroke="#6e2c00" stroke-width="3"/>`,
+ '9-0':sky('#f39c12','#8e44ad')+`<circle cx="320" cy="200" r="50" fill="#f9e79f" opacity=".8"/><path d="M0 260 Q150 200 260 240 T400 230 V300 H0Z" fill="#4a235a"/><path d="M150 240 V110 h40 V240Z" fill="#2c1530"/>`+R(3,i=>`<rect x="${150+i*15}" y="100" width="10" height="12" fill="#2c1530"/>`)+`<path d="M130 120 q40 -40 80 0 q20 -30 50 -10 q-30 0 -40 20 q-30 -20 -90 -10z" fill="#1b0a1e"/><path d="M200 110 l40 -50 l10 40 z M180 110 l-20 -50 l30 30z" fill="#1b0a1e"/><path d="M80 250 v-18 M80 232 l-6 -10" stroke="#1b0a1e" stroke-width="4"/><circle cx="80" cy="228" r="4" fill="#1b0a1e"/>`,
+ '9-1':sky('#0b3d2e','#1e8449')+R(10,i=>`<path d="M${i*44} 300 V${120+(i*31)%60}" stroke="#0b3d2e" stroke-width="${14+(i%3)*4}"/><circle cx="${i*44}" cy="${110+(i*31)%60}" r="34" fill="#145a32"/>`)+`<path d="M140 280 V150 a60 60 0 0 1 120 0 V280 h-24 V150 a36 36 0 0 0 -72 0 V280Z" fill="#95a5a6"/><path d="M164 280 V150 a36 36 0 0 1 72 0 V280Z" fill="#a9fce4" opacity=".55"/>`+R(6,i=>`<text x="${150+(i%2)*100}" y="${170+Math.floor(i/2)*35}" font-size="16" fill="#48f0c4" font-family="serif">${'ᚠᚢᚦᚨᚱᚲ'[i]}</text>`)+`<path d="M180 92 q20 -30 40 0 l20 -14 l-6 20 h-60 l-6 -20z" fill="#d4ac0d"/><circle cx="214" cy="84" r="3" fill="#111"/>`,
+ '10-0':`<rect width="400" height="300" fill="#4e342e"/><rect x="260" y="30" width="110" height="140" fill="#1a237e"/><path d="M260 30 l40 140 M370 30 l-40 140" stroke="#5d4037" stroke-width="6"/><circle cx="340" cy="60" r="12" fill="#eceff1"/><rect y="230" width="400" height="70" fill="#6d4c41"/><circle cx="90" cy="80" r="34" fill="#efebe9" stroke="#bcaaa4" stroke-width="6"/><path d="M90 80 V56 M90 80 l16 0" stroke="#333" stroke-width="3"/>`+R(5,i=>`<ellipse cx="${120+i*36}" cy="${270-i*14}" rx="7" ry="12" fill="#3e2723" transform="rotate(-20 ${120+i*36} ${270-i*14})"/>`)+`<g transform="rotate(80 150 210)"><rect x="120" y="190" width="50" height="10" fill="#8d6e63"/><rect x="120" y="200" width="6" height="30" fill="#8d6e63"/><rect x="164" y="200" width="6" height="30" fill="#8d6e63"/></g><circle cx="230" cy="200" r="12" fill="none" stroke="#ffd54f" stroke-width="4"/><path d="M238 208 l14 14" stroke="#ffd54f" stroke-width="5"/>`,
+ '10-1':`<rect width="400" height="300" fill="#eceff1"/>`+R(6,i=>`<path d="M0 ${40+i*40} H400" stroke="#b0bec5" stroke-width="2"/><text x="6" y="${36+i*40}" font-size="12" fill="#78909c">${7-i} ft</text>`)+R(5,i=>{const hgt=[150,120,170,135,110][i],x=55+i*70;return `<rect x="${x-20}" y="${270-hgt+28}" width="40" height="${hgt-28}" rx="10" fill="${['#37474f','#6d4c41','#263238','#4a148c','#33691e'][i]}"/><circle cx="${x}" cy="${270-hgt+14}" r="16" fill="#d7ccc8"/><rect x="${x-14}" y="${270-hgt+48}" width="28" height="20" fill="#fff"/><text x="${x}" y="${270-hgt+63}" font-size="14" text-anchor="middle" font-family="sans-serif" fill="#000">${i+1}</text>`})};
+ return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${S[u+'-'+v]||S[u+'-0']}</svg>`;
+};
+
+/* ---------- routing / state ---------- */
+let cur=1,step='a';
+const fromHash=()=>{const m=location.hash.match(/^#unit-(\d+)$/);cur=m?Math.min(10,Math.max(1,+m[1])):1};
+fromHash();
+const unit=()=>UNITS[cur-1];
+const RS={};  // runtime state per activity key
+
+function tabs(){
+  $('#tabs').innerHTML=UNITS.map(u=>{const s=S.units[u.id]||{};const done=s.a&&s.b&&s.w;return `<button class="tab${u.id===cur?' on':''}" data-u="${u.id}" aria-current="${u.id===cur}"><span class="n">${u.id}</span>${esc(u.name)}${done?' <span class="tick">✓</span>':''}</button>`}).join('');
+}
+function render(){
+  tabs();
+  const u=unit(),s=U(u.id);
+  const steps=[['a','Challenge'],['b','Super Challenge'],['w','Writing challenge']];
+  let body='';
+  if(step==='w') body=writing(u);
+  else body=u[step].map((a,i)=>act(a,`${u.id}${step}${i}`)).join('')+`<div class="bar"><button class="btn ok" id="next">${step==='a'?'On to the Super Challenge':'On to the writing challenge'} →</button></div>`;
+  const lab=step==='a'?'Challenge':step==='b'?'<i>Super</i> Challenge':'<i>Writing</i> Challenge';
+  $('#page').innerHTML=`<div class="band"><h2>${esc(u.name)}</h2><div class="chal">${lab} <span class="disc">${u.id}</span></div></div><p class="blurb">${esc(u.blurb)}</p>
+  <div class="steps" role="tablist">${steps.map(([k,l])=>`<button class="step${k===step?' on':''}${s[k]?' done':''}" data-step="${k}" role="tab" aria-selected="${k===step}">${l}</button>`).join('')}</div>${body}`;
+  if(step==='w') bindWriting(u);
+}
+
+/* ---------- activities ---------- */
+function act(a,k){
+  const st=RS[k]=RS[k]||{};
+  let inner='';
+  if(a.type==='hunt') inner=a.items.map((it,i)=>`<div class="row"><div class="key">${esc(it.key)}</div><div><input class="t" data-k="${k}" data-i="${i}" placeholder="synonym, synonym, synonym" value="${esc(st['v'+i]||'')}" aria-label="Synonyms for ${esc(it.key)}"><div class="fb" id="fb${k}_${i}"></div></div></div>`).join('');
+  if(a.type==='gaps') inner=a.items.map((it,i)=>`<div class="row"><div>${it.q?esc(it.q):''}${it.hint?`<div class="pattern">${esc(it.hint)}</div>`:''}</div><div><input class="t" data-k="${k}" data-i="${i}" value="${esc(st['v'+i]||'')}" aria-label="${esc(it.q||it.hint)}" autocomplete="off" spellcheck="false"><div class="fb" id="fb${k}_${i}"></div></div></div>`).join('');
+  if(a.type==='sort'){st.order=st.order||shuffle(a.groups.flatMap(g=>g.words));const names=a.groups.map(g=>g.name);
+    inner=`<div class="sortgrid">${st.order.map((w,i)=>`<div class="sortw"><b>${esc(w)}</b><select class="t" data-k="${k}" data-i="${i}" aria-label="Group for ${esc(w)}"><option value="">choose…</option>${names.map(n=>`<option${st['v'+i]===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`).join('')}</div>
+    <div class="grid2" style="margin-top:30px">${names.map(n=>`<div class="box${a.jars?' jar':''}"><h4>${esc(n)}</h4><div data-g="${esc(n)}">${st.order.filter((w,i)=>st['v'+i]===n).map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div></div>`).join('')}</div>`}
+  if(a.type==='odd') inner=a.sets.map((s,i)=>`<div><b>${esc(s.label)}</b><div class="odd">${s.opts.map(o=>`<button data-k="${k}" data-i="${i}" data-o="${esc(o)}" class="${st['v'+i]===o?'sel':''}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+  if(a.type==='match'){st.opts=st.opts||shuffle(a.pairs.map(p=>p[1]));inner=a.pairs.map((p,i)=>`<div class="row"><div class="key">${esc(p[0])}</div><div><select class="t" data-k="${k}" data-i="${i}" aria-label="Match for ${esc(p[0])}"><option value="">choose…</option>${st.opts.map(o=>`<option${st['v'+i]===o?' selected':''}>${esc(o)}</option>`).join('')}</select></div></div>`).join('')}
+  if(a.type==='memory'){if(!st.deck){st.deck=shuffle(a.pairs.flatMap((p,i)=>[{w:p[0],p:i},{w:p[1],p:i}]));st.up=[];st.got=[];st.tries=0}
+    inner=`<div class="mem">${st.deck.map((c,i)=>{const got=st.got.includes(c.p),up=st.up.includes(i);return `<button class="card${got?' got':up?' up':''}" data-k="${k}" data-i="${i}" aria-label="${got||up?esc(c.w):'Hidden card'}">${got||up?esc(c.w):'?'}</button>`}).join('')}</div><p class="tip">Pairs found: ${st.got.length} of ${a.pairs.length} · Turns: ${st.tries}</p>`}
+  if(a.type==='search'){st.f=st.f||[];st.cells=st.cells||[];
+    inner=`<div class="ws" role="grid">${a.grid.map((r,y)=>r.split('').map((c,x)=>`<button data-k="${k}" data-x="${x}" data-y="${y}" class="${st.cells.includes(y*13+x)?'f':''}${st.start&&st.start[0]===x&&st.start[1]===y?' start':''}" aria-label="${c} row ${y+1} column ${x+1}">${c}</button>`).join('')).join('')}</div>
+    <div class="wsl">${a.words.map(w=>st.f.includes(w)?`<span class="chip ok">${w}</span>`:`<span class="chip">${w.length} letters</span>`).join('')}</div><p class="tip">Found ${st.f.length} of ${a.words.length}</p>`}
+  if(a.type==='cloze'){const ans=[...a.text.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]);st.opts=st.opts||shuffle(ans);let i=-1;
+    inner=`<div class="passage cloze"><span class="title">MAN ATTACKED IN HIS OWN HOME</span>${esc(a.text).replace(/\{([^}]+)\}/g,()=>{i++;return `<select class="t" data-k="${k}" data-i="${i}" aria-label="Gap ${i+1}"><option value="">…</option>${st.opts.map(o=>`<option${st['v'+i]===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`})}</div>`}
+  if(a.type==='spot'){st.sel=st.sel||[];let i=-1;
+    inner=`<div class="passage">${a.text.split(/(\s+)/).map(t=>{if(/^\s+$/.test(t))return t;i++;const m=t.match(/^([^A-Za-z']*)([A-Za-z'-]+)(.*)$/);if(!m)return esc(t);return `${esc(m[1])}<span class="w${st.sel.includes(i)?' sel':''}" data-k="${k}" data-i="${i}" data-w="${esc(m[2].toLowerCase())}" role="button" tabindex="0">${esc(m[2])}</span>${esc(m[3])}`}).join('')}</div>
+    <p class="tip">Selected: ${st.sel.length}</p><div class="grid2" id="cats${k}">${Object.keys(a.cats).map(c=>`<div class="box"><h4>${esc(c)}</h4><div data-cat="${esc(c)}"></div></div>`).join('')}</div>`}
+  if(a.type==='draw'){const s=U(cur);if(!s.draw)drawAll(a);
+    inner=`<div class="grid2">${Object.keys(a.piles).map(p=>`<div class="box"><h4>${esc(p)}</h4>${(s.draw[p]||[]).map(w=>`<span class="chip">${esc(w)}</span>`).join('')}<div><button class="btn ghost" data-k="${k}" data-pile="${esc(p)}" style="margin-top:8px">Redraw</button></div></div>`).join('')}</div>`}
+  const check=['memory','search','draw'].includes(a.type)?'':`<button class="btn pri" data-check="${k}">Check my answers</button><button class="btn ghost" data-reveal="${k}">Show answers</button>`;
+  return `<section class="act" id="act${k}"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${inner}<div class="bar">${check}<span class="score" id="sc${k}">${st.score||''}</span></div></section>`;
+}
+function drawAll(a){const s=U(cur);s.draw={};for(const p in a.piles)s.draw[p]=shuffle(a.piles[p]).slice(0,5);save()}
+const findAct=k=>{const u=UNITS.find(u=>u.id===+k.match(/^\d+/)[0]);const st=k.match(/^\d+([ab])/)[1];return u[st][+k.match(/(\d+)$/)[1]]};
+
+function setScore(k,got,tot){const st=RS[k];st.score=`${got} / ${tot}`;const el=$('#sc'+k);if(el){el.textContent=st.score;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  st.pass=got/tot>=.7;const u=unit();const all=u[step].every((a,i)=>RS[`${u.id}${step}${i}`]?.pass);if(all&&!U(u.id)[step]){U(u.id)[step]=true;save();toast('Step complete!');tabs();document.querySelector(`.step[data-step="${step}"]`)?.classList.add('done')}}
+
+function check(k,reveal){
+  const a=findAct(k),st=RS[k],box=$('#act'+k);
+  if(a.type==='hunt'){let good=0;a.items.forEach((it,i)=>{const inp=box.querySelector(`[data-i="${i}"]`);const typed=inp.value.split(/[,;\n]+/).map(norm).filter(Boolean);const ans=it.ans.map(norm);const yes=[...new Set(typed.filter(t=>ans.includes(t)))],no=typed.filter(t=>!ans.includes(t)&&t!==norm(it.key));
+    if(yes.length>=2)good++;inp.className='t '+(yes.length>=2?'ok':typed.length?'bad':'');
+    const rest=it.ans.filter(x=>!yes.includes(norm(x)));
+    $(`#fb${k}_${i}`).innerHTML=(yes.length?`<span class="y">${yes.length} found:</span> ${esc(yes.join(', '))}. `:'')+(no.length?`<span class="m">Not on our list (check the thesaurus): ${esc(no.join(', '))}.</span> `:'')+(reveal?`<span class="m">More: ${esc(rest.join(', '))}</span>`:(yes.length<2?'<span class="m">Find at least two.</span>':''))});
+    setScore(k,good,a.items.length)}
+  if(a.type==='gaps'){let good=0;const used=new Set();a.items.forEach((it,i)=>{const inp=box.querySelector(`[data-i="${i}"]`);const v=norm(inp.value);const ok=it.ans.map(norm).includes(v)&&!(it.ans.length>3&&used.has(v));if(ok){good++;used.add(v)}
+    if(reveal&&!ok){inp.value=it.ans[0];st['v'+i]=it.ans[0]}inp.className='t '+(ok?'ok':v?'bad':'');$(`#fb${k}_${i}`).innerHTML=!ok&&v&&used.has(v)&&it.ans.length>3?'<span class="m">You have used that one already.</span>':''});
+    setScore(k,good,a.items.length)}
+  if(a.type==='sort'){let good=0;st.order.forEach((w,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`);const g=a.groups.find(g=>g.words.includes(w)).name;if(reveal){sel.value=g;st['v'+i]=g}const ok=sel.value===g;if(ok)good++;sel.className='t '+(ok?'ok':sel.value?'bad':'')});setScore(k,good,st.order.length)}
+  if(a.type==='odd'){let good=0;a.sets.forEach((s,i)=>{if(reveal)st['v'+i]=s.ans;box.querySelectorAll(`button[data-i="${i}"]`).forEach(b=>{const o=b.dataset.o;b.className=o===s.ans&&(st['v'+i]===o||reveal)?'ok':st['v'+i]===o?'bad':''});if(st['v'+i]===s.ans)good++});setScore(k,good,a.sets.length)}
+  if(a.type==='match'){let good=0;a.pairs.forEach((p,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`);if(reveal){sel.value=p[1];st['v'+i]=p[1]}const ok=sel.value===p[1];if(ok)good++;sel.className='t '+(ok?'ok':sel.value?'bad':'')});setScore(k,good,a.pairs.length)}
+  if(a.type==='cloze'){const ans=[...a.text.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]);let good=0;ans.forEach((w,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`);if(reveal){sel.value=w;st['v'+i]=w}const ok=sel.value===w;if(ok)good++;sel.className='t '+(ok?'ok':sel.value?'bad':'')});setScore(k,good,ans.length)}
+  if(a.type==='spot'){const all={};for(const c in a.cats)a.cats[c].forEach(w=>all[w]=c);const found={};let good=0,bad=0;
+    box.querySelectorAll('.w').forEach(sp=>{const i=+sp.dataset.i,w=sp.dataset.w,isT=all[w]&&!found[w];const sel=st.sel.includes(i)||(reveal&&isT);sp.classList.remove('sel','ok','bad');if(sel){if(isT){found[w]=1;good++;sp.classList.add('ok');if(reveal&&!st.sel.includes(i))st.sel.push(i)}else{bad++;sp.classList.add('bad')}}});
+    for(const c in a.cats)box.querySelector(`[data-cat="${c}"]`).innerHTML=a.cats[c].filter(w=>found[w]).map(w=>`<span class="chip ok">${esc(w)}</span>`).join('');
+    const tot=Object.keys(all).length;setScore(k,Math.max(0,good-bad),tot);$('#sc'+k).textContent+=bad?`  (${bad} not on the list)`:''}
+}
+
+/* ---------- writing ---------- */
+function bankFor(u){if(!u.w.draw)return u.w.bank;const d=U(u.id).draw;if(!d){drawAll(u.b[0])}return U(u.id).draw}
+function prompts(u){return [{t:'text',title:u.w.title,prompt:u.w.prompt},...PROMPTS[u.id]]}
+function curPrompt(u){const P=prompts(u),s=U(u.id);if(s.p==null||s.p>=P.length)s.p=0;return P[s.p]}
+function picture(u,p){return `<div class="pic">${SCENE(u.id,p.v||0)}<img src="img/${esc(p.img)}" alt="${esc(p.alt)}" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()"></div>`}
+function writing(u){
+  const w=u.w,s=U(u.id),bank=bankFor(u),P=prompts(u),p=curPrompt(u);
+  return `<div class="desk"><div>
+   <div class="prompt" id="promptCard"><div class="lbl"><span>${p.t==='image'?'Picture prompt':'Story prompt'} ${s.p+1} of ${P.length}</span><div class="dots">${P.map((x,i)=>`<i class="${i===s.p?'on':''}"></i>`).join('')}</div></div>
+    ${p.t==='image'?picture(u,p):''}<h3>${esc(p.title)}</h3><p>${esc(p.prompt)}</p><ul>${w.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="bar"><button class="btn" id="newPrompt">New prompt ↻</button><span class="tip">Pick the one you want to write, then start.</span></div></div>
+   <label for="txt" class="tip" style="display:block;margin:14px 0 4px">Write here. Aim for at least ${w.min} words.</label>
+   <textarea id="txt" spellcheck="true">${esc(s.text||'')}</textarea>
+   <div class="count" id="cnt"></div>
+   <div class="bar"><button class="btn pri" id="assess">Assess my synonyms</button><button class="btn" id="aiBtn" hidden>Ask Claude for feedback</button></div>
+  </div>
+  <aside class="thes"><header><b>WRITING TIPS</b><span>${esc(u.name.toLowerCase())}</span></header><div class="in"><p class="tip" style="margin:6px 0">Tap a word to add it at the cursor. Green words are already in your writing.</p>
+   ${Object.entries(bank).map(([g,ws])=>`<h4>${esc(g)}</h4>${ws.map(x=>`<button class="chip" data-add="${esc(x)}">${esc(x)}</button>`).join('')}`).join('')}
+   <h4>Ranks</h4><div class="ladder" id="lad">${ladder(w.ladder,-1)}</div>
+  </div></aside></div><div id="report"></div>`;
+}
+const ladder=(L,n)=>L.map(([c,l])=>`<div class="rung${n>=c?' got':''}"><b>${esc(l)}</b>${c} word${c===1?'':'s'}</div>`).join('');
+function termRe(t){return new RegExp(`(^|[^a-z'-])(${reEsc(t.toLowerCase()).replace(/ /g,"[\\s-]+")}(?:s|es|ed|d|ing|ly|y)?)(?=$|[^a-z'-])`,'gi')}
+function analyse(text,u){
+  const bank=bankFor(u),low=text.replace(/[’‘]/g,"'");
+  const tokens=low.toLowerCase().match(/[a-z][a-z'-]*/g)||[];
+  const hits={},ranges=[];
+  for(const [g,ws] of Object.entries(bank))for(const t of ws){const re=termRe(t);let m;while((m=re.exec(low))){const s=m.index+m[1].length;ranges.push([s,s+m[2].length,'g']);(hits[g]=hits[g]||new Set()).add(t)}}
+  const tired=[];const bankWords=new Set(Object.values(bank).flat().map(x=>x.toLowerCase()));
+  for(const [t,sug] of Object.entries(TIRED)){if(bankWords.has(t))continue;const re=new RegExp(`\\b${t}\\b`,'gi');let m,c=0;while((m=re.exec(low))){c++;ranges.push([m.index,m.index+t.length,'a'])}if(c)tired.push({t,c,sug})}
+  const STOP=new Set('that this with from they them then there their were what when have just into your said will would could should about which because after before while where very really been being some like over only also than more most them very'.split(' '));
+  const freq={};tokens.forEach(t=>{if(t.length>=4&&!STOP.has(t))freq[t]=(freq[t]||0)+1});
+  const reps=Object.entries(freq).filter(([w,c])=>c>=3&&!TIRED[w]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const used=new Set(Object.values(hits).flatMap(s=>[...s]));const n=used.size;
+  const L=u.w.ladder,top=L[L.length-1][0]||20;let rank=null;L.forEach(([c,l])=>{if(n>=c)rank=l});
+  const total=tokens.length,uniq=new Set(tokens).size;
+  const tiredCount=tired.reduce((a,b)=>a+b.c,0);
+  const pts={bank:Math.min(10,Math.round(n/top*10)),tired:Math.max(0,5-tiredCount),reps:Math.max(0,3-reps.length),len:total>=u.w.min?2:total>=u.w.min/2?1:0};
+  return {hits,used,n,rank,tired,reps,total,variety:total?Math.round(uniq/total*100):0,pts,score:pts.bank+pts.tired+pts.reps+pts.len,ranges};
+}
+function marked(text,ranges){ranges.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let out='',p=0;for(const [s,e,c] of ranges){if(s<p)continue;out+=esc(text.slice(p,s))+`<mark class="${c}">${esc(text.slice(s,e))}</mark>`;p=e}return out+esc(text.slice(p))}
+function report(u){
+  const ta=$('#txt'),text=ta.value,r=analyse(text,u),s=U(u.id);
+  s.best=Math.max(s.best||0,r.score);s.rank=r.rank;s.last={score:r.score,n:r.n,total:r.total,tired:r.tired.map(t=>t.t)};
+  if(r.total>=u.w.min/2&&r.n>=1&&!s.w){s.w=true;toast('Writing challenge complete!')}save();tabs();
+  document.querySelectorAll('[data-add]').forEach(b=>b.classList.toggle('used',r.used.has(b.dataset.add)));
+  $('#lad').innerHTML=ladder(u.w.ladder,r.n);
+  const meter=(l,v,m)=>`<div class="meter"><span>${l}</span><i><span style="width:${Math.round(v/m*100)}%"></span></i><em>${v} / ${m}</em></div>`;
+  $('#report').innerHTML=`<section class="report" aria-live="polite">
+   <div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end"><div><div class="big pop">${r.score}<span style="font-size:.45em;color:var(--soft)"> / 20</span></div><div class="tip">Synonym score · best so far ${s.best}</div></div>
+   <div><h3 style="font-size:28px">${r.rank?esc(r.rank):'Keep going!'}</h3><div class="tip">${r.n} thesaurus word${r.n===1?'':'s'} used · ${r.total} words written · variety ${r.variety}%</div></div></div>
+   <div class="meters">${meter('Thesaurus words',r.pts.bank,10)}${meter('Tired words swapped',r.pts.tired,5)}${meter('No repeats',r.pts.reps,3)}${meter('Length',r.pts.len,2)}</div>
+   ${r.n?`<h4>Thesaurus words you used</h4>${Object.entries(r.hits).map(([g,set])=>`<div><span class="tip">${esc(g)}:</span> ${[...set].map(w=>`<span class="chip ok">${esc(w)}</span>`).join('')}</div>`).join('')}`:''}
+   ${r.tired.length?`<h4>Tired words to swap</h4><p class="tip">Look each one up. Tap a synonym to swap it into your writing.</p>${r.tired.map(t=>`<div class="entry"><span class="hw">${esc(t.t)}</span><span class="chip warn" style="font-size:14px">used ×${t.c}</span><br>${t.sug.map(x=>/^or |^name /.test(x)?`<span class="tip">${esc(x)}</span>`:`<button data-swap="${esc(t.t)}" data-to="${esc(x)}">${esc(x)}</button>`).join(', ')}</div>`).join('')}`:'<p><span class="chip ok">No tired words. Superb.</span></p>'}
+   ${r.reps.length?`<h4>Repeated words</h4><p>${r.reps.map(([w,c])=>`<span class="chip bad">${esc(w)} ×${c}</span>`).join('')}</p><p class="tip">Look these up in the thesaurus and vary them.</p>`:''}
+   <h4>Your writing, marked</h4><div class="marked">${marked(text,r.ranges)}</div><p class="tip"><mark class="g">green</mark> thesaurus words · <mark class="a">amber</mark> tired words</p>
+   <div id="aiOut"></div></section>`;
+}
+let sample=null;
+async function ai(u){
+  const out=$('#aiOut'),text=$('#txt').value.trim();if(!sample||text.split(/\s+/).length<30){out.innerHTML='<div class="ai">Write at least 30 words first.</div>';return}
+  out.innerHTML='<div class="ai"><h4>Claude is reading your writing…</h4></div>';
+  const bank=Object.values(bankFor(u)).flat().join(', ');
+  const q=`You are a warm, encouraging UK prep-school English tutor marking a 9 to 13 year old's creative writing. The lesson trains the use of synonyms from the Oxford English Thesaurus for Schools.
+Task set: "${curPrompt(u).title}": ${curPrompt(u).prompt}${curPrompt(u).t==='image'?' (The pupil is describing this picture: '+curPrompt(u).alt+')':''}
+Target vocabulary: ${bank}
+Pupil's writing:
+"""${text}"""
+Assess vocabulary choice above all. Use British spelling. Speak to the pupil directly, in short plain sentences, with no em dashes.
+Return JSON only: {"stars":1-5,"praise":["two specific things done well, quoting their words"],"swaps":[{"original":"a plain or repeated word they used","context":"the short phrase it appears in","better":["three stronger synonyms that fit that sentence"]}],"next_step":"one clear target for next time"}. Give up to five swaps, only for words that appear in the writing.`;
+  try{const r=await sample.json(q,{modelTier:'default'});
+    const v=(x)=>esc(String(x??''));
+    out.innerHTML=`<div class="ai"><h4>Claude's feedback ${'★'.repeat(Math.max(0,Math.min(5,+r.stars||0)))}</h4>
+     <b>What worked</b><ul>${(r.praise||[]).map(p=>`<li>${v(p)}</li>`).join('')}</ul>
+     ${(r.swaps||[]).length?`<b>Upgrade these</b>${r.swaps.map(s=>`<div class="entry"><span class="hw">${v(s.original)}</span><span class="tip">“${v(s.context)}”</span><br>${(s.better||[]).map(b=>`<button data-swap="${v(s.original)}" data-to="${v(b)}">${v(b)}</button>`).join(', ')}</div>`).join('')}`:''}
+     <p><b>Next time:</b> ${v(r.next_step)}</p></div>`;
+  }catch(e){out.innerHTML=`<div class="ai">${e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':'Feedback is not available right now. The synonym score above still works.'}</div>`;if(e&&e.code==='not_granted')$('#aiBtn').hidden=true}
+}
+function bindWriting(u){
+  const ta=$('#txt'),s=U(u.id);
+  const cnt=()=>{const n=(ta.value.match(/[A-Za-z][A-Za-z'’-]*/g)||[]).length;$('#cnt').textContent=`${n} word${n===1?'':'s'}${n<u.w.min?` · ${u.w.min-n} to go`:' · target reached'}`};
+  cnt();ta.addEventListener('input',()=>{s.text=ta.value;save();cnt()});
+  $('#assess').onclick=()=>report(u);
+  $('#newPrompt').onclick=()=>{const P=prompts(u);s.p=(s.p+1)%P.length;save();const r=$('#report').innerHTML;render();if(r)report(u)};
+  if(sample)$('#aiBtn').hidden=false;
+  $('#aiBtn').onclick=()=>{if(!$('#report').innerHTML)report(u);ai(u)};
+  if(s.text&&s.text.trim())report(u);
+}
+function swap(from,to){const ta=$('#txt');const re=new RegExp(`\\b${reEsc(from)}\\b`,'i');const m=ta.value.match(re);if(!m){toast('Already swapped');return}
+  const rep=m[0][0]===m[0][0].toUpperCase()?to[0].toUpperCase()+to.slice(1):to;ta.value=ta.value.replace(re,rep);U(cur).text=ta.value;save();report(unit());toast(`Swapped "${m[0]}" for "${rep}"`)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,.w');if(!t)return;const d=t.dataset;
+  if(d.u){cur=+d.u;step='a';location.hash='unit-'+cur;return}
+  if(d.step){step=d.step;render();return}
+  if(t.id==='next'){step=step==='a'?'b':'w';render();scrollTo({top:0,behavior:'smooth'});return}
+  if(d.check){check(d.check);return}
+  if(d.reveal){check(d.reveal,true);return}
+  if(d.swap){swap(d.swap,d.to);return}
+  if(d.add){const ta=$('#txt'),p=ta.selectionStart??ta.value.length,pre=ta.value.slice(0,p),sp=pre&&!/\s$/.test(pre)?' ':'';ta.value=pre+sp+d.add+' '+ta.value.slice(p);ta.focus();ta.selectionStart=ta.selectionEnd=p+sp.length+d.add.length+1;ta.dispatchEvent(new Event('input'));return}
+  if(d.pile){const a=findAct(d.k);U(cur).draw[d.pile]=shuffle(a.piles[d.pile]).slice(0,5);save();render();return}
+  if(!d.k)return;
+  const a=findAct(d.k),st=RS[d.k];
+  if(a.type==='odd'){st['v'+d.i]=d.o;t.parentNode.querySelectorAll('button').forEach(b=>b.className=b===t?'sel':'')}
+  if(a.type==='spot'){const i=+d.i;st.sel=st.sel.includes(i)?st.sel.filter(x=>x!==i):[...st.sel,i];t.classList.toggle('sel');t.classList.remove('ok','bad');t.closest('.act').querySelector('.passage+.tip').textContent=`Selected: ${st.sel.length}`}
+  if(a.type==='memory'){const i=+d.i,c=st.deck[i];if(st.got.includes(c.p)||st.up.includes(i)||st.lock)return;st.up.push(i);
+    if(st.up.length===2){st.tries++;const [x,y]=st.up.map(j=>st.deck[j]);if(x.p===y.p){st.got.push(x.p);st.up=[];if(st.got.length===a.pairs.length){st.pass=true;setScore(d.k,a.pairs.length,a.pairs.length)}}else{st.lock=true;setTimeout(()=>{st.up=[];st.lock=false;redraw(d.k)},1100)}}
+    redraw(d.k)}
+  if(a.type==='search'){const x=+d.x,y=+d.y;if(!st.start){st.start=[x,y];redraw(d.k);return}
+    const [x0,y0]=st.start;st.start=null;const dx=Math.sign(x-x0),dy=Math.sign(y-y0),len=Math.max(Math.abs(x-x0),Math.abs(y-y0))+1;
+    if((dx&&dy&&Math.abs(x-x0)!==Math.abs(y-y0))||len<3){redraw(d.k);return}
+    let w='',cells=[];for(let i=0;i<len;i++){w+=a.grid[y0+dy*i][x0+dx*i];cells.push((y0+dy*i)*13+x0+dx*i)}
+    const hit=a.words.find(v=>!st.f.includes(v)&&(v===w||v===[...w].reverse().join('')));
+    if(hit){st.f.push(hit);st.cells.push(...cells);toast(hit+'!');if(st.f.length===a.words.length)setScore(d.k,st.f.length,a.words.length)}else toast('Not one of the ten. Try again.');
+    redraw(d.k)}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('w')){e.preventDefault();e.target.click()}});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.k&&d.i!==undefined&&RS[d.k])RS[d.k]['v'+d.i]=e.target.value});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.k&&d.i!==undefined&&RS[d.k]){RS[d.k]['v'+d.i]=e.target.value;const a=findAct(d.k),st=RS[d.k];if(a.type==='sort')document.querySelectorAll(`#act${d.k} [data-g]`).forEach(b=>b.innerHTML=st.order.filter((w,i)=>st['v'+i]===b.dataset.g).map(w=>`<span class="chip">${esc(w)}</span>`).join(''))}});
+function redraw(k){const a=findAct(k),el=$('#act'+k);el.outerHTML=act(a,k);if(RS[k].pass&&RS[k].score)$('#sc'+k).textContent=RS[k].score}
+addEventListener('hashchange',()=>{fromHash();step='a';render();scrollTo({top:0})});
+
+const nm=$('#name');nm.value=S.name||'';nm.addEventListener('input',()=>{S.name=nm.value;save()});
+const kl=$('#klass');kl.value=S.klass||'';kl.addEventListener('input',()=>{S.klass=kl.value;save()});
+$('#copyRep').onclick=async()=>{
+  const lines=[`Synonym Studio progress: ${S.name||'pupil'}${S.klass?' ('+S.klass+')':''}`,''];
+  UNITS.forEach(u=>{const s=S.units[u.id]||{};lines.push(`${u.id}. ${u.name}: Challenge ${s.a?'done':'not yet'} · Super Challenge ${s.b?'done':'not yet'} · Writing ${s.w?`done, best ${s.best||0}/20${s.rank?`, rank ${s.rank}`:''}${s.last?`, ${s.last.n} thesaurus words in ${s.last.total} words`:''}${s.last&&s.last.tired.length?`, tired words: ${s.last.tired.join(', ')}`:''}`:'not yet'}`)});
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('Report copied')}catch(e){toast('Copy blocked by the browser')}};
+
+render();
+if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;const b=$('#aiBtn');if(s&&b)b.hidden=false}).catch(()=>{});
+}
+</script>
+</body>
+</html>
