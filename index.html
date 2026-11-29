@@ -135,9 +135,6 @@ mark.a{background:var(--warnbg);color:inherit;box-shadow:inset 0 -3px 0 var(--wa
 .entry .pos{font-style:italic;color:var(--soft);margin:0 8px}
 .entry button{border:0;background:none;color:var(--blue);font:inherit;padding:2px 3px;min-height:32px;text-decoration:underline dotted;text-underline-offset:3px}
 .entry button:hover{background:var(--blue2);border-radius:6px}
-.ai{margin-top:16px;padding:16px;border-radius:14px;background:#fff;border:2px solid var(--pill)}
-.ai h4{margin:0 0 6px}
-.ai ul{margin:6px 0;padding-left:20px}
 .foot{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;padding:0 max(4vw,14px) 28px;font-size:13px;color:#4a2a05}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
@@ -438,7 +435,7 @@ function writing(u){
    <label for="txt" class="tip" style="display:block;margin:14px 0 4px">Write here. Aim for at least ${w.min} words.</label>
    <textarea id="txt" spellcheck="true">${esc(s.text||'')}</textarea>
    <div class="count" id="cnt"></div>
-   <div class="bar"><button class="btn pri" id="assess">Assess my synonyms</button><button class="btn" id="aiBtn" hidden>Ask Claude for feedback</button></div>
+   <div class="bar"><button class="btn pri" id="assess">Assess my synonyms</button></div>
   </div>
   <aside class="thes"><header><b>WRITING TIPS</b><span>${esc(u.name.toLowerCase())}</span></header><div class="in"><p class="tip" style="margin:6px 0">Tap a word to add it at the cursor. Green words are already in your writing.</p>
    ${Object.entries(bank).map(([g,ws])=>`<h4>${esc(g)}</h4>${ws.map(x=>`<button class="chip" data-add="${esc(x)}">${esc(x)}</button>`).join('')}`).join('')}
@@ -479,28 +476,7 @@ function report(u){
    ${r.n?`<h4>Thesaurus words you used</h4>${Object.entries(r.hits).map(([g,set])=>`<div><span class="tip">${esc(g)}:</span> ${[...set].map(w=>`<span class="chip ok">${esc(w)}</span>`).join('')}</div>`).join('')}`:''}
    ${r.tired.length?`<h4>Tired words to swap</h4><p class="tip">Look each one up. Tap a synonym to swap it into your writing.</p>${r.tired.map(t=>`<div class="entry"><span class="hw">${esc(t.t)}</span><span class="chip warn" style="font-size:14px">used ×${t.c}</span><br>${t.sug.map(x=>/^or |^name /.test(x)?`<span class="tip">${esc(x)}</span>`:`<button data-swap="${esc(t.t)}" data-to="${esc(x)}">${esc(x)}</button>`).join(', ')}</div>`).join('')}`:'<p><span class="chip ok">No tired words. Superb.</span></p>'}
    ${r.reps.length?`<h4>Repeated words</h4><p>${r.reps.map(([w,c])=>`<span class="chip bad">${esc(w)} ×${c}</span>`).join('')}</p><p class="tip">Look these up in the thesaurus and vary them.</p>`:''}
-   <h4>Your writing, marked</h4><div class="marked">${marked(text,r.ranges)}</div><p class="tip"><mark class="g">green</mark> thesaurus words · <mark class="a">amber</mark> tired words</p>
-   <div id="aiOut"></div></section>`;
-}
-let sample=null;
-async function ai(u){
-  const out=$('#aiOut'),text=$('#txt').value.trim();if(!sample||text.split(/\s+/).length<30){out.innerHTML='<div class="ai">Write at least 30 words first.</div>';return}
-  out.innerHTML='<div class="ai"><h4>Claude is reading your writing…</h4></div>';
-  const bank=Object.values(bankFor(u)).flat().join(', ');
-  const q=`You are a warm, encouraging UK prep-school English tutor marking a 9 to 13 year old's creative writing. The lesson trains the use of synonyms from the Oxford English Thesaurus for Schools.
-Task set: "${curPrompt(u).title}": ${curPrompt(u).prompt}${curPrompt(u).t==='image'?' (The pupil is describing this picture: '+curPrompt(u).alt+')':''}
-Target vocabulary: ${bank}
-Pupil's writing:
-"""${text}"""
-Assess vocabulary choice above all. Use British spelling. Speak to the pupil directly, in short plain sentences, with no em dashes.
-Return JSON only: {"stars":1-5,"praise":["two specific things done well, quoting their words"],"swaps":[{"original":"a plain or repeated word they used","context":"the short phrase it appears in","better":["three stronger synonyms that fit that sentence"]}],"next_step":"one clear target for next time"}. Give up to five swaps, only for words that appear in the writing.`;
-  try{const r=await sample.json(q,{modelTier:'default'});
-    const v=(x)=>esc(String(x??''));
-    out.innerHTML=`<div class="ai"><h4>Claude's feedback ${'★'.repeat(Math.max(0,Math.min(5,+r.stars||0)))}</h4>
-     <b>What worked</b><ul>${(r.praise||[]).map(p=>`<li>${v(p)}</li>`).join('')}</ul>
-     ${(r.swaps||[]).length?`<b>Upgrade these</b>${r.swaps.map(s=>`<div class="entry"><span class="hw">${v(s.original)}</span><span class="tip">“${v(s.context)}”</span><br>${(s.better||[]).map(b=>`<button data-swap="${v(s.original)}" data-to="${v(b)}">${v(b)}</button>`).join(', ')}</div>`).join('')}`:''}
-     <p><b>Next time:</b> ${v(r.next_step)}</p></div>`;
-  }catch(e){out.innerHTML=`<div class="ai">${e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':'Feedback is not available right now. The synonym score above still works.'}</div>`;if(e&&e.code==='not_granted')$('#aiBtn').hidden=true}
+   <h4>Your writing, marked</h4><div class="marked">${marked(text,r.ranges)}</div><p class="tip"><mark class="g">green</mark> thesaurus words · <mark class="a">amber</mark> tired words</p></section>`;
 }
 function bindWriting(u){
   const ta=$('#txt'),s=U(u.id);
@@ -508,8 +484,6 @@ function bindWriting(u){
   cnt();ta.addEventListener('input',()=>{s.text=ta.value;save();cnt()});
   $('#assess').onclick=()=>report(u);
   $('#newPrompt').onclick=()=>{const P=prompts(u);s.p=(s.p+1)%P.length;save();const r=$('#report').innerHTML;render();if(r)report(u)};
-  if(sample)$('#aiBtn').hidden=false;
-  $('#aiBtn').onclick=()=>{if(!$('#report').innerHTML)report(u);ai(u)};
   if(s.text&&s.text.trim())report(u);
 }
 function swap(from,to){const ta=$('#txt');const re=new RegExp(`\\b${reEsc(from)}\\b`,'i');const m=ta.value.match(re);if(!m){toast('Already swapped');return}
@@ -555,7 +529,6 @@ $('#copyRep').onclick=async()=>{
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Report copied')}catch(e){toast('Copy blocked by the browser')}};
 
 render();
-if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;const b=$('#aiBtn');if(s&&b)b.hidden=false}).catch(()=>{});
 }
 </script>
 </body>
