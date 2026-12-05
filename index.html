@@ -29,6 +29,17 @@ button{cursor:pointer}
 .bookbtn{border:0;border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700;background:rgba(255,255,255,.5);color:var(--navy)}
 .bookbtn.on{background:var(--navy);color:#fff}
 .odd button.picked{opacity:.35}
+.sortw .mb{flex-basis:100%;font-size:14px;padding:0 0 4px}
+.mbok{color:var(--ok);font-weight:700}
+.mbbtn{border:0;background:var(--blue2);color:var(--navy);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;min-height:32px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,40,90,.35);display:grid;place-items:center;padding:16px}
+.mcard{background:#fff;border-radius:20px;border:3px solid var(--tabb);padding:22px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.mcard h3{color:var(--blue);font-size:24px;margin-bottom:8px}
+.mopts{display:grid;gap:10px;margin:14px 0}
+.mopt{border:2px solid var(--pill);background:var(--cream);border-radius:14px;padding:12px 16px;font-size:18px;text-align:left;min-height:52px}
+.mopt:hover{border-color:var(--navy)}
+.mopt.mno{border-color:#f3c98c;background:var(--warnbg);opacity:.75}
+.mfb{color:var(--warn);font-weight:700;min-height:1.4em;margin:0 0 8px}
 .seq{margin:10px 0;padding-left:28px;columns:2 200px;font-size:18px;color:var(--blue)}
 .seq li{padding:2px 6px;border-radius:6px}.seq li.ok{background:var(--okbg);color:var(--ok)}.seq li.bad{background:var(--badbg);color:var(--bad)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,14px);max-width:1240px;margin:0 auto;scrollbar-width:thin}
@@ -375,7 +386,8 @@ const DUNITS=[
  a:[{type:'order',title:'Headword hunt',intro:'Tap the school subjects in alphabetical order.',words:['geography','science','religion','biology','technology','history','art','music','drama','chemistry']},
   {type:'order',title:'Guide words: the b page',intro:'Tap these words in alphabetical order. Watch the third and fourth letters.',words:['baulk','beaver','basil','bauxite','beauty','barramundi','basilica','bedspread','beam','bated','bath','beaker']},
   {type:'order',title:'Between jaded and jaundice',intro:'All these words sit between the guide words jaded and jaundice. Tap them in order.',words:['jasper','jangle','japonica','jargon','jasmine','jar','jaguar','janitor','jamboree','jagged']},
-  {type:'sort',title:'Word classes',intro:'Look up each word and choose its word class.',groups:[{name:'adjective',words:['pugnacious','chic','sombre','giddy','slipshod','sloppy','irrepressible']},{name:'adverb',words:['there','sometime']},{name:'noun',words:['chick','puffin','delivery','krypton','position']},{name:'verb',words:['modernize','germinate','afford','pull']}]},
+  {type:'sort',title:'Word classes',intro:'Look up each word and choose its word class.',groups:[{name:'adjective',words:['pugnacious','chic','sombre','giddy','slipshod','sloppy','irrepressible']},{name:'adverb',words:['there','sometime']},{name:'noun',words:['chick','puffin','delivery','krypton','position']},{name:'verb',words:['modernize','germinate','afford','pull']}],
+   multi:{position:{noun:'She took up her position by the door.',verb:'Position the chairs in a circle before the lesson.'},pull:{verb:'Pull the rope as hard as you can.',noun:'The magnet has a strong pull.'}}},
   {type:'odd',title:'Finding the definition',intro:'Tap the definition you think is right, then check in your dictionary.',sets:[{label:'albumen',opts:['the white of an egg','musicians on a compilation album','a person or animal with no colouring'],ans:'the white of an egg'},{label:'bismuth',opts:['a loud person who uses crude language','a mythical creature, half cat half moth','a greyish white metal'],ans:'a greyish white metal'},{label:'galoshes',opts:['gloves worn by a leprechaun','waterproof shoes worn over ordinary shoes','snails used in French cooking'],ans:'waterproof shoes worn over ordinary shoes'},{label:'hyperbole',opts:['the final of American football','a curve made by cutting a cone','deliberate exaggeration'],ans:'deliberate exaggeration'},{label:'scrimmage',opts:['chasing a loose ball after a scrum','saving money on everything','a confused struggle'],ans:'a confused struggle'}]}],
  b:[{type:'match',title:'Headwords and meanings',intro:'Match each headword to its definition.',pairs:[['aspidistra','a house plant with broad leaves'],['grammar','the rules for using language correctly'],['idiot','a very silly or foolish person'],['journal','a newspaper or magazine'],['kangha','a comb worn in the hair by Sikhs'],['Latin','the language of the ancient Romans'],['mayhem','violent confusion or damage'],['palindrome','a word that reads the same backwards'],['quintet','a group of five musicians'],['rupee','the unit of money in India and Pakistan'],['unguent','an ointment or lubricant'],['zucchini','a courgette']]},
   {type:'sort',title:'Which page?',intro:'Each pair of guide words marks one dictionary page. Choose the page each word belongs on.',groups:[{name:'madden … magnetic',words:['mafia','magician']},{name:'magnetic tape … mainly',words:['maharajah','mahogany']},{name:'mainmast … make-over',words:['majestic','make']},{name:'maker … malpractice',words:['malaria','mallard']}]},
@@ -603,13 +615,34 @@ function render(){
 }
 
 /* ---------- activities ---------- */
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function mbNote(a,st,w,i,k){const v=st['v'+i],mw=a.multi[w];
+  if(v&&v in mw&&st['s'+i]===v)return `<span class="mbok">✓ Backed up: used as a ${esc(v)}</span>`;
+  if(v&&v in mw)return `<button class="mbbtn" data-backup="${k}" data-bi="${i}">Back it up with a sentence</button>`;
+  return '<span class="tip">Can be more than one word class</span>'}
+function backup(k,i){const a=findAct(k),st=RS[k],w=st.order[i],cls=st['v'+i],mw=a.multi[w];
+  document.getElementById('modal')?.remove();
+  const others=Object.keys(mw).filter(c=>c!==cls);
+  const sents=shuffle(Object.entries(mw));
+  const m=document.createElement('div');m.id='modal';m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','mt');
+  m.innerHTML=`<div class="mcard"><h3 id="mt">${esc(cap(w))} can be a ${esc(Object.keys(mw).join(' or a '))}</h3>
+   <p>You chose <b>${esc(cls)}</b>. Back up your choice: tap the sentence that uses <b>${esc(w)}</b> as a ${esc(cls)}.</p>
+   <div class="mopts">${sents.map(([c,s])=>`<button class="mopt" data-mc="${esc(c)}">${esc(s).replace(new RegExp('\\b('+reEsc(w)+')\\b','i'),'<b>$1</b>')}</button>`).join('')}</div>
+   <p class="mfb" aria-live="polite"></p><button class="btn ghost" data-mclose>Not now</button></div>`;
+  document.body.appendChild(m);m.querySelector('.mopt').focus();
+  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==m)return;
+    if(e.target===m||b.hasAttribute('data-mclose')){m.remove();return}
+    if(b.dataset.mc===cls){st['s'+i]=cls;m.remove();const n=$(`#mb${k}_${i}`);if(n)n.innerHTML=mbNote(a,st,w,i,k);toast('Backed up!')}
+    else{b.classList.add('mno');m.querySelector('.mfb').textContent=`That sentence uses ${w} as a ${b.dataset.mc}. Try the other one.`}});
+  m.addEventListener('keydown',e=>{if(e.key==='Escape')m.remove()});
+}
 function act(a,k){
   const st=RS[k]=RS[k]||{};
   let inner='';
   if(a.type==='hunt') inner=a.items.map((it,i)=>`<div class="row"><div class="key">${esc(it.key)}</div><div><input class="t" data-k="${k}" data-i="${i}" placeholder="synonym, synonym, synonym" value="${esc(st['v'+i]||'')}" aria-label="Synonyms for ${esc(it.key)}"><div class="fb" id="fb${k}_${i}"></div></div></div>`).join('');
   if(a.type==='gaps') inner=a.items.map((it,i)=>`<div class="row"><div>${it.q?esc(it.q):''}${it.hint?`<div class="pattern">${esc(it.hint)}</div>`:''}</div><div><input class="t" data-k="${k}" data-i="${i}" value="${esc(st['v'+i]||'')}" aria-label="${esc(it.q||it.hint)}" autocomplete="off" spellcheck="false"><div class="fb" id="fb${k}_${i}"></div></div></div>`).join('');
   if(a.type==='sort'){st.order=st.order||shuffle(a.groups.flatMap(g=>g.words));const names=a.groups.map(g=>g.name);
-    inner=`<div class="sortgrid">${st.order.map((w,i)=>`<div class="sortw"><b>${esc(w)}</b><select class="t" data-k="${k}" data-i="${i}" aria-label="Group for ${esc(w)}"><option value="">choose…</option>${names.map(n=>`<option${st['v'+i]===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`).join('')}</div>
+    inner=`<div class="sortgrid">${st.order.map((w,i)=>`<div class="sortw"><b>${esc(w)}</b><select class="t" data-k="${k}" data-i="${i}" aria-label="Group for ${esc(w)}"><option value="">choose…</option>${names.map(n=>`<option${st['v'+i]===n?' selected':''}>${esc(n)}</option>`).join('')}</select>${a.multi&&a.multi[w]?`<span class="mb" id="mb${k}_${i}">${mbNote(a,st,w,i,k)}</span>`:''}</div>`).join('')}</div>
     <div class="grid2" style="margin-top:30px">${names.map(n=>`<div class="box${a.jars?' jar':''}"><h4>${esc(n)}</h4><div data-g="${esc(n)}">${st.order.filter((w,i)=>st['v'+i]===n).map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div></div>`).join('')}</div>`}
   if(a.type==='odd') inner=a.sets.map((s,i)=>`<div><b>${esc(s.label)}</b><div class="odd">${s.opts.map(o=>`<button data-k="${k}" data-i="${i}" data-o="${esc(o)}" class="${st['v'+i]===o?'sel':''}">${esc(o)}</button>`).join('')}</div></div>`).join('');
   if(a.type==='match'){st.opts=st.opts||shuffle([...a.pairs.map(p=>p[1]),...(a.extra||[])]);inner=a.pairs.map((p,i)=>`<div class="row"><div class="key">${esc(p[0])}</div><div><select class="t" data-k="${k}" data-i="${i}" aria-label="Match for ${esc(p[0])}"><option value="">choose…</option>${st.opts.map(o=>`<option${st['v'+i]===o?' selected':''}>${esc(o)}</option>`).join('')}</select></div></div>`).join('')}
@@ -648,7 +681,8 @@ function check(k,reveal){
     if(reveal&&!okf(v2)){const pick=it.ans.find(x=>!(U2&&used.has(norm(x))))||it.ans[0];inp.value=pick;st['v'+i]=pick;v2=norm(pick)}
     const ok=okf(v2);if(ok){good++;used.add(v2)}inp.className='t '+(ok?'ok':v2?'bad':'');$(`#fb${k}_${i}`).innerHTML=!ok&&v2&&used.has(v2)&&U2?'<span class="m">You have used that one already. Try another.</span>':''});
     setScore(k,good,a.items.length)}
-  if(a.type==='sort'){let good=0;st.order.forEach((w,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`);const g=a.groups.find(g=>g.words.includes(w)).name;if(reveal){sel.value=g;st['v'+i]=g}const ok=sel.value===g;if(ok)good++;sel.className='t '+(ok?'ok':sel.value?'bad':'')});setScore(k,good,st.order.length)}
+  if(a.type==='sort'){let good=0;st.order.forEach((w,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`);const g=a.groups.find(g=>g.words.includes(w)).name;const mw=a.multi&&a.multi[w];if(reveal){sel.value=g;st['v'+i]=g;if(mw)st['s'+i]=g}
+    const ok=mw?(sel.value in mw&&st['s'+i]===sel.value):sel.value===g;if(mw){const n=$(`#mb${k}_${i}`);if(n)n.innerHTML=mbNote(a,st,w,i,k)}if(ok)good++;sel.className='t '+(ok?'ok':sel.value?'bad':'')});setScore(k,good,st.order.length)}
   if(a.type==='odd'){let good=0;a.sets.forEach((s,i)=>{if(reveal)st['v'+i]=s.ans;box.querySelectorAll(`button[data-i="${i}"]`).forEach(b=>{const o=b.dataset.o;b.className=o===s.ans&&(st['v'+i]===o||reveal)?'ok':st['v'+i]===o?'bad':''});if(st['v'+i]===s.ans)good++});setScore(k,good,a.sets.length)}
   if(a.type==='match'){let good=0;a.pairs.forEach((p,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`);if(reveal){sel.value=p[1];st['v'+i]=p[1]}const ok=sel.value===p[1];if(ok)good++;sel.className='t '+(ok?'ok':sel.value?'bad':'')});setScore(k,good,a.pairs.length)}
   if(a.type==='cloze'){const ans=[...a.text.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]);let good=0;ans.forEach((w,i)=>{const sel=box.querySelector(`select[data-i="${i}"]`);if(reveal){sel.value=w;st['v'+i]=w}const ok=sel.value===w;if(ok)good++;sel.className='t '+(ok?'ok':sel.value?'bad':'')});setScore(k,good,ans.length)}
@@ -754,6 +788,7 @@ document.addEventListener('click',e=>{
   if(d.u){cur=+d.u;step='a';location.hash='unit-'+cur;return}
   if(d.book){if(d.book!==bookOf(unit())){S.book=d.book;save();cur=d.book==='d'?11:1;step='a';location.hash='unit-'+cur}return}
   if(d.undo){RS[d.undo].seq.pop();redraw(d.undo);return}
+  if(d.backup){backup(d.backup,+d.bi);return}
   if(d.step){step=d.step;render();return}
   if(t.id==='next'){step=step==='a'?'b':'w';render();scrollTo({top:0,behavior:'smooth'});return}
   if(d.check){check(d.check);return}
@@ -779,7 +814,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('w')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.k&&d.i!==undefined&&RS[d.k])RS[d.k]['v'+d.i]=e.target.value});
-document.addEventListener('change',e=>{const d=e.target.dataset;if(d.k&&d.i!==undefined&&RS[d.k]){RS[d.k]['v'+d.i]=e.target.value;const a=findAct(d.k),st=RS[d.k];if(a.type==='sort')document.querySelectorAll(`#act${d.k} [data-g]`).forEach(b=>b.innerHTML=st.order.filter((w,i)=>st['v'+i]===b.dataset.g).map(w=>`<span class="chip">${esc(w)}</span>`).join(''))}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.k&&d.i!==undefined&&RS[d.k]){RS[d.k]['v'+d.i]=e.target.value;const a=findAct(d.k),st=RS[d.k];
+    if(a.type==='sort'&&a.multi){const w=st.order[+d.i],mw=a.multi[w];if(mw){delete st['s'+d.i];const n=$(`#mb${d.k}_${d.i}`);if(n)n.innerHTML=mbNote(a,st,w,+d.i,d.k);if(e.target.value in mw)backup(d.k,+d.i)}}if(a.type==='sort')document.querySelectorAll(`#act${d.k} [data-g]`).forEach(b=>b.innerHTML=st.order.filter((w,i)=>st['v'+i]===b.dataset.g).map(w=>`<span class="chip">${esc(w)}</span>`).join(''))}});
 function redraw(k){const a=findAct(k),el=$('#act'+k);el.outerHTML=act(a,k);if(RS[k].pass&&RS[k].score)$('#sc'+k).textContent=RS[k].score}
 addEventListener('hashchange',()=>{fromHash();step='a';render();scrollTo({top:0})});
 
