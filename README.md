@@ -18,10 +18,15 @@ The writing check rewards vocabulary and never takes points away.
 
 Feedback lists the pupil's best words and offers "ideas to level up": tappable swaps for everyday words such as said, went and big.
 
+## Word helper
+
+A small "Not in your thesaurus?" link sits at the end of each activity and under each word bank. It asks the pupil to keep looking for 15 seconds, then needs the word spelled exactly. Each unit allows three look-ups, and the progress report lists them.
+
 ## Files
 
 - `index.html`: the app
 - `words.js`: word-rarity bands (about 75,000 words)
+- `glossary.js`: the word helper: definitions and synonyms for 982 activity and word-bank words, written for this app, plus replacement word webs (spider, space, book, phobia, horror, fantasy, crime, cooking)
 - `img/`: Gemini illustrations for the picture prompts
 - `GEMINI-PROMPTS.md`: the prompts used for the thesaurus images
 

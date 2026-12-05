@@ -39,6 +39,11 @@ button{cursor:pointer}
 .mopt{border:2px solid var(--pill);background:var(--cream);border-radius:14px;padding:12px 16px;font-size:18px;text-align:left;min-height:52px}
 .mopt:hover{border-color:var(--navy)}
 .mopt.mno{border-color:#f3c98c;background:var(--warnbg);opacity:.75}
+.nf{margin-left:auto;border:0;background:none;color:var(--soft);font-size:13px;opacity:.7;text-decoration:underline dotted;text-underline-offset:3px;padding:4px;min-height:32px}
+.nf:hover{opacity:1}
+.thes .nf{display:block;margin:8px 0 0 auto}
+.gl{background:var(--cream);border-left:5px solid var(--navy);border-radius:10px;padding:10px 14px;margin:8px 0}
+.gl .gh{font-weight:700;color:var(--navy);font-size:21px}.gl p{margin:6px 0 0}
 .mfb{color:var(--warn);font-weight:700;min-height:1.4em;margin:0 0 8px}
 .seq{margin:10px 0;padding-left:28px;columns:2 200px;font-size:18px;color:var(--blue)}
 .seq li{padding:2px 6px;border-radius:6px}.seq li.ok{background:var(--okbg);color:var(--ok)}.seq li.bad{background:var(--badbg);color:var(--bad)}
@@ -188,6 +193,7 @@ mark.b{background:#ead9fb;color:inherit;box-shadow:inset 0 -3px 0 #8a52c8;border
 <div class="toast" id="toast"></div>
 
 <script src="words.js"></script>
+<script src="glossary.js"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -614,6 +620,42 @@ function render(){
   if(step==='w') bindWriting(u);
 }
 
+/* ---------- word helper (deliberately slow to reach) ---------- */
+const LOOKS=3,WAIT=15;
+function findEntry(raw){const G=window.GLOSS||{},Wb=window.WEBS||{};let w=norm(raw).replace(/^(the )?(word web|writing tips)( for| at)? /,'');
+  if(Wb[w])return {web:Wb[w],key:w};const ws=w.replace(/s$/,'');if(Wb[ws])return {web:Wb[ws],key:ws};
+  const G2=k=>G[k]?{key:k,e:G[k]}:null;
+  const forms=[w,w.replace(/ies$/,'y'),w.replace(/es$/,''),w.replace(/s$/,''),w.replace(/ed$/,''),w.replace(/d$/,''),w.replace(/ing$/,''),w.replace(/ing$/,'e'),w.replace(/ly$/,'')];
+  const hit=forms.map(G2).find(Boolean);if(hit)return hit;
+  for(const [t,web] of Object.entries(Wb))for(const [g,ws] of Object.entries(web.groups))for(const x of ws){const base=norm(x.replace(/ \(.*\)$/,''));if(forms.includes(base))return {web:{title:web.title,groups:{[g]:ws}},key:base}}
+  return null}
+function helper(){const u=unit(),s=U(u.id);s.look=s.look||[];const left=LOOKS-s.look.length;
+  document.getElementById('modal')?.remove();
+  const m=document.createElement('div');m.id='modal';m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','ht');
+  m.innerHTML=`<div class="mcard"><h3 id="ht">Can't find it in your book?</h3>
+   ${left<=0?`<p>You've used all ${LOOKS} look-ups for this unit. Try another word, or ask your tutor.</p>`:`
+   <p>Have one more careful look first: check the spelling, the alphabetical order and any word web for the topic.</p>
+   <p class="tip" id="hwait">Keep looking in your thesaurus or dictionary… <b id="hsec">${WAIT}</b></p>
+   <div id="hform" hidden><label for="hin" class="tip">Still not there? Type the word exactly. You can also type a topic, such as spider, to see its word web.</label>
+   <div class="bar" style="margin-top:6px"><input class="t" id="hin" autocomplete="off" spellcheck="false" style="max-width:260px"><button class="btn pri" id="hgo">Look it up</button></div>
+   <p class="tip">${left} look-up${left===1?'':'s'} left in this unit.</p></div>
+   <div id="hout" aria-live="polite"></div>`}
+   <button class="btn ghost" data-mclose style="margin-top:10px">Close</button></div>`;
+  document.body.appendChild(m);
+  const close=()=>{clearInterval(m._t);m.remove()};
+  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-mclose]'))close()});
+  m.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.id==='hin')m.querySelector('#hgo').click()});
+  m.querySelector('[data-mclose]').focus();
+  if(left<=0)return;
+  let n=WAIT;m._t=setInterval(()=>{n--;const sc=m.querySelector('#hsec');if(sc)sc.textContent=n;if(n<=0){clearInterval(m._t);m.querySelector('#hwait').hidden=true;m.querySelector('#hform').hidden=false;m.querySelector('#hin').focus()}},1000);
+  m.querySelector('#hgo').onclick=()=>{const v=m.querySelector('#hin').value.trim(),out=m.querySelector('#hout');if(!v)return;
+    const r=findEntry(v);
+    if(!r){out.innerHTML=`<p class="mfb">That word isn't in the Studio's list either. Check the spelling against the activity, or ask your tutor.</p>`;return}
+    s.look.push(r.key);save();m.querySelector('#hform').hidden=true;
+    if(r.web)out.innerHTML=`<div class="gl"><div class="gh">${esc(r.web.title)}</div>${Object.entries(r.web.groups).map(([g,ws])=>`<p><b>${esc(g)}:</b> ${ws.map(esc).join(', ')}</p>`).join('')}</div>`;
+    else{const [wc,d,syn]=r.e;out.innerHTML=`<div class="gl"><span class="gh">${esc(r.key)}</span> <i>${esc(wc)}</i><p>${esc(d)}</p>${syn.length?`<p><b>Synonyms:</b> ${syn.map(esc).join(', ')}</p>`:''}</div>`}
+    out.innerHTML+=`<p class="tip">${LOOKS-s.look.length} look-up${LOOKS-s.look.length===1?'':'s'} left in this unit.</p>`};
+}
 /* ---------- activities ---------- */
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 function mbNote(a,st,w,i,k){const v=st['v'+i],mw=a.multi[w];
@@ -662,7 +704,7 @@ function act(a,k){
   if(a.type==='draw'){const s=U(cur);if(!s.draw)drawAll(a);
     inner=`<div class="grid2">${Object.keys(a.piles).map(p=>`<div class="box"><h4>${esc(p)}</h4>${(s.draw[p]||[]).map(w=>`<span class="chip">${esc(w)}</span>`).join('')}<div><button class="btn ghost" data-k="${k}" data-pile="${esc(p)}" style="margin-top:8px">Redraw</button></div></div>`).join('')}</div>`}
   const check=['memory','search','draw'].includes(a.type)?'':`<button class="btn pri" data-check="${k}">Check my answers</button><button class="btn ghost" data-reveal="${k}">Show answers</button>`;
-  return `<section class="act" id="act${k}"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${inner}<div class="bar">${check}<span class="score" id="sc${k}">${st.score||''}</span></div></section>`;
+  return `<section class="act" id="act${k}"><h3>${esc(a.title)}</h3><p>${esc(a.intro)}</p>${inner}<div class="bar">${check}<span class="score" id="sc${k}">${st.score||''}</span><button class="nf" data-nf>Not in your thesaurus?</button></div></section>`;
 }
 function drawAll(a){const s=U(cur);s.draw={};for(const p in a.piles)s.draw[p]=shuffle(a.piles[p]).slice(0,5);save()}
 const findAct=k=>{const u=UNITS.find(u=>u.id===+k.match(/^\d+/)[0]);const st=k.match(/^\d+([ab])/)[1];return u[st][+k.match(/(\d+)$/)[1]]};
@@ -712,7 +754,7 @@ function writing(u){
   </div>
   <aside class="thes"><header><b>WRITING TIPS</b><span>${esc(u.name.toLowerCase())}</span></header><div class="in"><p class="tip" style="margin:6px 0">Tap a word to add it at the cursor. Green words are already in your writing.</p>
    ${Object.entries(bank).map(([g,ws])=>`<h4>${esc(g)}</h4>${ws.map(x=>`<button class="chip" data-add="${esc(x)}">${esc(x)}</button>`).join('')}`).join('')}
-   <h4>Ranks</h4><div class="ladder" id="lad">${ladder(w.ladder,-1)}</div><p class="tip">Rare and precise words earn more points. Plain words never lose points.</p>
+   <h4>Ranks</h4><div class="ladder" id="lad">${ladder(w.ladder,-1)}</div><p class="tip">Rare and precise words earn more points. Plain words never lose points.</p><button class="nf" data-nf>Not in your thesaurus?</button>
   </div></aside></div><div id="report"></div>`;
 }
 const THR=n=>n<=3?[0,25,60]:n===4?[0,20,45,80]:[0,20,45,75,110];
@@ -789,6 +831,7 @@ document.addEventListener('click',e=>{
   if(d.book){if(d.book!==bookOf(unit())){S.book=d.book;save();cur=d.book==='d'?11:1;step='a';location.hash='unit-'+cur}return}
   if(d.undo){RS[d.undo].seq.pop();redraw(d.undo);return}
   if(d.backup){backup(d.backup,+d.bi);return}
+  if(t.hasAttribute('data-nf')){helper();return}
   if(d.step){step=d.step;render();return}
   if(t.id==='next'){step=step==='a'?'b':'w';render();scrollTo({top:0,behavior:'smooth'});return}
   if(d.check){check(d.check);return}
@@ -824,7 +867,7 @@ const kl=$('#klass');kl.value=S.klass||'';kl.addEventListener('input',()=>{S.kla
 $('#copyRep').onclick=async()=>{
   const lines=[`Synonym Studio progress: ${S.name||'pupil'}${S.klass?' ('+S.klass+')':''}`,''];
   for(const [bk,title] of [['t','Thesaurus activities'],['d','Dictionary activities']]){lines.push(title);const L=LABELS[bk];
-  UNITS.filter(u=>bookOf(u)===bk).forEach(u=>{const s=S.units[u.id]||{};lines.push(`${num(u)}. ${u.name}: ${L.a} ${s.a?'done':'not yet'} · ${L.b} ${s.b?'done':'not yet'} · Writing ${s.w?`done, best ${s.bestPts||0} points${s.rank?`, rank ${s.rank}`:''}${s.last?`, ${s.last.gems} gem words and ${s.last.bank} word-bank words in ${s.last.total} words`:''}`:'not yet'}`)});lines.push('')}
+  UNITS.filter(u=>bookOf(u)===bk).forEach(u=>{const s=S.units[u.id]||{};lines.push(`${num(u)}. ${u.name}: ${L.a} ${s.a?'done':'not yet'} · ${L.b} ${s.b?'done':'not yet'} · Writing ${s.w?`done, best ${s.bestPts||0} points${s.rank?`, rank ${s.rank}`:''}${s.last?`, ${s.last.gems} gem words and ${s.last.bank} word-bank words in ${s.last.total} words`:''}`:'not yet'}${s.look&&s.look.length?` · Look-ups used: ${s.look.join(', ')}`:''}`)});lines.push('')}
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Report copied')}catch(e){toast('Copy blocked by the browser')}};
 
 render();
